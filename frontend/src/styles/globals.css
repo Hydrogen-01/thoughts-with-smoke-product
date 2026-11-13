@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Brand Foundation: #F2F3F4 light background, #212121 charcoal text, #F48037 orange accent */
+    --background: 210 7% 95%;       /* #F2F3F4 */
+    --foreground: 0 0% 13%;         /* #212121 */
+
+    --card: 0 0% 100%;             /* #FFFFFF */
+    --card-foreground: 0 0% 13%;    /* #212121 */
+
+    --popover: 0 0% 100%;          /* #FFFFFF */
+    --popover-foreground: 0 0% 13%; /* #212121 */
+
+    --primary: 23 90% 59%;          /* #F48037 (Orange) */
+    --primary-foreground: 0 0% 100%;/* #FFFFFF */
+    --primary-hover: 23 75% 51%;    /* #E06D24 */
+
+    --secondary: 210 10% 90%;       /* #E2E5E8 */
+    --secondary-foreground: 0 0% 13%;/* #212121 */
+
+    --muted: 210 8% 89%;           /* #DFE2E5 */
+    --muted-foreground: 220 3% 38%; /* #5E6064 (Grey) */
+
+    --accent: 23 90% 96%;           /* Subtle warm orange tint */
+    --accent-foreground: 23 85% 42%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 220 5% 82%;           /* #CDD0D4 */
+    --input: 220 5% 82%;
+    --ring: 23 90% 59%;             /* #F48037 */
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* Dark Theme: #212121 charcoal canvas, #F2F3F4 text, #F48037 accent */
+    --background: 0 0% 13%;         /* #212121 */
+    --foreground: 210 7% 95%;       /* #F2F3F4 */
+
+    --card: 0 0% 16.5%;            /* #2A2A2A */
+    --card-foreground: 210 7% 95%;  /* #F2F3F4 */
+
+    --popover: 0 0% 16.5%;         /* #2A2A2A */
+    --popover-foreground: 210 7% 95%;/* #F2F3F4 */
+
+    --primary: 23 90% 59%;          /* #F48037 (Orange) */
+    --primary-foreground: 0 0% 100%;/* #FFFFFF */
+    --primary-hover: 23 85% 65%;
+
+    --secondary: 0 0% 20%;          /* #333333 */
+    --secondary-foreground: 210 7% 95%;/* #F2F3F4 */
+
+    --muted: 0 0% 20%;             /* #333333 */
+    --muted-foreground: 220 5% 65%; /* #A0A4A8 */
+
+    --accent: 23 70% 18%;           /* Muted dark orange accent */
+    --accent-foreground: 23 90% 70%;
+
+    --destructive: 0 62% 35%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 23%;            /* #3B3B3B */
+    --input: 0 0% 23%;
+    --ring: 23 90% 59%;             /* #F48037 */
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased min-h-screen selection:bg-brand-orange/20 selection:text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
