@@ -71,21 +71,26 @@ Authentication: `Authorization: Bearer <Supabase access token>` for all user-spe
 - `PATCH /api/v1/notes/{note_id}`
 - `DELETE /api/v1/notes/{note_id}` — soft-delete
 - `POST /api/v1/notes/{note_id}/restore`
+- `DELETE /api/v1/notes/{note_id}/permanent` — permanent purge
 - `POST /api/v1/notes/{note_id}/pin`
 - `DELETE /api/v1/notes/{note_id}/pin`
 - `POST /api/v1/notes/{note_id}/archive`
 - `DELETE /api/v1/notes/{note_id}/archive`
+- `POST /api/v1/notes/{note_id}/tags/{tag_id}` — associate tag with note
+- `DELETE /api/v1/notes/{note_id}/tags/{tag_id}` — disassociate tag from note
 
 ### Categories and tags
 - `GET/POST /api/v1/categories`
 - `PATCH/DELETE /api/v1/categories/{category_id}`
 - `GET/POST /api/v1/tags`
-- `DELETE /api/v1/tags/{tag_id}`
+- `PATCH/DELETE /api/v1/tags/{tag_id}`
 
 ### Checklist
+- `GET /api/v1/notes/{note_id}/checklist-items`
 - `POST /api/v1/notes/{note_id}/checklist-items`
 - `PATCH /api/v1/notes/{note_id}/checklist-items/{item_id}`
 - `DELETE /api/v1/notes/{note_id}/checklist-items/{item_id}`
+- `POST /api/v1/notes/{note_id}/checklist-items/reorder`
 
 ## Example create note request
 
