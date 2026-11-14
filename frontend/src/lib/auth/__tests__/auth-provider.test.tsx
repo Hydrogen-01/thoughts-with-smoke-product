@@ -10,6 +10,7 @@ import React, { Suspense, useLayoutEffect } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import { AuthProvider, useAuth, type AuthContextValue } from '../auth-provider';
+import type { AuthSession } from '../types';
 import { MockAuthClient, MOCK_AUTH_SESSION_KEY } from '../mock-auth-client';
 import { MemoryStorageDriver } from '../../api/storage/memory-storage-driver';
 import { CancellationError, ConflictError, ValidationError } from '../../api/errors';
@@ -635,5 +636,312 @@ describe('Diagnostic Callback Isolation Suite (DIAG-6)', () => {
     await act(async () => {
       expect(() => unmountFn()).not.toThrow();
     });
+  });
+});
+
+describe('Auth Bootstrap Race & Stale Reconciliation Invariants', () => {
+  it('RACE-1: delayed initial getSession() cannot overwrite a newer successful sign-in', async () => {
+    const driver = new MemoryStorageDriver();
+    driver.setItem(MOCK_AUTH_SESSION_KEY, JSON.stringify(null));
+    const client = new MockAuthClient({ driver });
+
+    const getSessionGate = createDeferred<AuthSession | null>();
+    const getSessionStarted = createDeferred<void>();
+
+    client.getSession = async () => {
+      getSessionStarted.resolve();
+      return getSessionGate.promise;
+    };
+
+    let authContext!: AuthContextValue;
+    function Consumer() {
+      authContext = useAuth();
+      return <AuthStateInspector />;
+    }
+
+    await act(async () => {
+      render(
+        <AuthProvider client={client}>
+          <Consumer />
+        </AuthProvider>
+      );
+    });
+
+    await getSessionStarted.promise;
+    expect(screen.getByTestId('auth-loading').textContent).toBe('loading');
+
+    // Newer sign-in arrives while getSession is in flight
+    await act(async () => {
+      await authContext.signInWithPassword({
+        email: 'elena.rostova@example.com',
+        password: 'password123',
+      });
+    });
+
+    expect(screen.getByTestId('auth-status').textContent).toBe('authenticated');
+    expect(screen.getByTestId('auth-email').textContent).toBe('elena.rostova@example.com');
+    expect(screen.getByTestId('auth-loading').textContent).toBe('ready');
+
+    // Delayed initial getSession resolves with null (older state)
+    await act(async () => {
+      getSessionGate.resolve(null);
+    });
+
+    // Invariant: newer sign-in is NOT overwritten
+    expect(screen.getByTestId('auth-status').textContent).toBe('authenticated');
+    expect(screen.getByTestId('auth-email').textContent).toBe('elena.rostova@example.com');
+    expect(screen.getByTestId('auth-loading').textContent).toBe('ready');
+  });
+
+  it('RACE-2: delayed initial getSession() cannot overwrite a newer sign-out', async () => {
+    const driver = new MemoryStorageDriver();
+    const client = new MockAuthClient({ driver });
+    const initialSession = await client.signInWithPassword({
+      email: 'elena.rostova@example.com',
+      password: 'password123',
+    });
+    expect(initialSession).not.toBeNull();
+
+    const getSessionGate = createDeferred<AuthSession | null>();
+    const getSessionStarted = createDeferred<void>();
+
+    client.getSession = async () => {
+      getSessionStarted.resolve();
+      return getSessionGate.promise;
+    };
+
+    let authContext!: AuthContextValue;
+    function Consumer() {
+      authContext = useAuth();
+      return <AuthStateInspector />;
+    }
+
+    await act(async () => {
+      render(
+        <AuthProvider client={client}>
+          <Consumer />
+        </AuthProvider>
+      );
+    });
+
+    await getSessionStarted.promise;
+
+    // User signs out while initial getSession is in flight
+    await act(async () => {
+      await authContext.signOut();
+    });
+
+    expect(screen.getByTestId('auth-status').textContent).toBe('unauthenticated');
+    expect(screen.getByTestId('auth-email').textContent).toBe('none');
+
+    // Delayed initial getSession resolves with old Elena session
+    await act(async () => {
+      getSessionGate.resolve(initialSession);
+    });
+
+    // Invariant: newer signed-out state is NOT overwritten
+    expect(screen.getByTestId('auth-status').textContent).toBe('unauthenticated');
+    expect(screen.getByTestId('auth-email').textContent).toBe('none');
+    expect(screen.getByTestId('auth-loading').textContent).toBe('ready');
+  });
+
+  it('RACE-3: delayed initial getSession() cannot overwrite an external auth state-change event', async () => {
+    const driver = new MemoryStorageDriver();
+    driver.setItem(MOCK_AUTH_SESSION_KEY, JSON.stringify(null));
+    const client = new MockAuthClient({ driver });
+
+    const getSessionGate = createDeferred<AuthSession | null>();
+    const getSessionStarted = createDeferred<void>();
+
+    client.getSession = async () => {
+      getSessionStarted.resolve();
+      return getSessionGate.promise;
+    };
+
+    await act(async () => {
+      render(
+        <AuthProvider client={client}>
+          <AuthStateInspector />
+        </AuthProvider>
+      );
+    });
+
+    await getSessionStarted.promise;
+
+    // External login occurs on client directly (e.g. cross-tab or token refresh)
+    await act(async () => {
+      await client.signInWithPassword({
+        email: 'marcus.vance@example.com',
+        password: 'password123',
+      });
+    });
+
+    expect(screen.getByTestId('auth-status').textContent).toBe('authenticated');
+    expect(screen.getByTestId('auth-email').textContent).toBe('marcus.vance@example.com');
+
+    // Delayed initial getSession resolves with null
+    await act(async () => {
+      getSessionGate.resolve(null);
+    });
+
+    // Invariant: external event is NOT overwritten
+    expect(screen.getByTestId('auth-status').textContent).toBe('authenticated');
+    expect(screen.getByTestId('auth-email').textContent).toBe('marcus.vance@example.com');
+  });
+
+  it('RACE-4: a stale bootstrap rejection cannot overwrite a newer authentication state', async () => {
+    const driver = new MemoryStorageDriver();
+    driver.setItem(MOCK_AUTH_SESSION_KEY, JSON.stringify(null));
+    const client = new MockAuthClient({ driver });
+
+    const getSessionGate = createDeferred<AuthSession | null>();
+    const getSessionStarted = createDeferred<void>();
+
+    client.getSession = async () => {
+      getSessionStarted.resolve();
+      return getSessionGate.promise;
+    };
+
+    let authContext!: AuthContextValue;
+    function Consumer() {
+      authContext = useAuth();
+      return <AuthStateInspector />;
+    }
+
+    await act(async () => {
+      render(
+        <AuthProvider client={client}>
+          <Consumer />
+        </AuthProvider>
+      );
+    });
+
+    await getSessionStarted.promise;
+
+    // User signs in while getSession is pending
+    await act(async () => {
+      await authContext.signInWithPassword({
+        email: 'elena.rostova@example.com',
+        password: 'password123',
+      });
+    });
+
+    expect(screen.getByTestId('auth-status').textContent).toBe('authenticated');
+
+    // Delayed initial getSession rejects with an error
+    await act(async () => {
+      getSessionGate.reject(new Error('Storage failure'));
+    });
+
+    // Invariant: rejection does NOT reset authenticated state to null
+    expect(screen.getByTestId('auth-status').textContent).toBe('authenticated');
+    expect(screen.getByTestId('auth-email').textContent).toBe('elena.rostova@example.com');
+    expect(screen.getByTestId('auth-loading').textContent).toBe('ready');
+  });
+
+  it('RACE-5: provider replacement and unmount prevent stale asynchronous updates', async () => {
+    const driverA = new MemoryStorageDriver();
+    const driverB = new MemoryStorageDriver();
+    driverA.setItem(MOCK_AUTH_SESSION_KEY, JSON.stringify(null));
+    driverB.setItem(MOCK_AUTH_SESSION_KEY, JSON.stringify(null));
+
+    const clientA = new MockAuthClient({ driver: driverA });
+    const clientB = new MockAuthClient({ driver: driverB });
+
+    const gateA = createDeferred<AuthSession | null>();
+    const startedA = createDeferred<void>();
+    clientA.getSession = async () => {
+      startedA.resolve();
+      return gateA.promise;
+    };
+
+    const gateB = createDeferred<AuthSession | null>();
+    const startedB = createDeferred<void>();
+    clientB.getSession = async () => {
+      startedB.resolve();
+      return gateB.promise;
+    };
+
+    let rerenderFn!: (ui: React.ReactElement) => void;
+    let unmountFn!: () => void;
+
+    await act(async () => {
+      const res = render(
+        <AuthProvider client={clientA}>
+          <AuthStateInspector />
+        </AuthProvider>
+      );
+      rerenderFn = res.rerender;
+      unmountFn = res.unmount;
+    });
+
+    await startedA.promise;
+
+    // Replace provider client with Client B
+    await act(async () => {
+      rerenderFn(
+        <AuthProvider client={clientB}>
+          <AuthStateInspector />
+        </AuthProvider>
+      );
+    });
+
+    await startedB.promise;
+
+    // Resolve Client A's gate with Elena session: must be IGNORED because Client A is cleaned up
+    const elenaUser = { id: 'usr_elena_001', email: 'elena@example.com', display_name: 'Elena Rostova' };
+    const elenaSession: AuthSession = { user: elenaUser, access_token: 'tok_a', expires_at: Date.now() + 3600 };
+    await act(async () => {
+      gateA.resolve(elenaSession);
+    });
+
+    expect(screen.getByTestId('auth-email').textContent).toBe('none');
+
+    // Resolve Client B's gate with Marcus session: must be APPLIED
+    const marcusUser = { id: 'usr_marcus_002', email: 'marcus@example.com', display_name: 'Marcus Vance' };
+    const marcusSession: AuthSession = { user: marcusUser, access_token: 'tok_b', expires_at: Date.now() + 3600 };
+    await act(async () => {
+      gateB.resolve(marcusSession);
+    });
+
+    expect(screen.getByTestId('auth-email').textContent).toBe('marcus@example.com');
+    expect(screen.getByTestId('auth-status').textContent).toBe('authenticated');
+
+    // Unmount provider
+    await act(async () => {
+      unmountFn();
+    });
+  });
+
+  it('RACE-6: loading state settles correctly when initial bootstrap resolves without intermediate events', async () => {
+    const driver = new MemoryStorageDriver();
+    driver.setItem(MOCK_AUTH_SESSION_KEY, JSON.stringify(null));
+    const client = new MockAuthClient({ driver });
+
+    const gate = createDeferred<AuthSession | null>();
+    const started = createDeferred<void>();
+
+    client.getSession = async () => {
+      started.resolve();
+      return gate.promise;
+    };
+
+    await act(async () => {
+      render(
+        <AuthProvider client={client}>
+          <AuthStateInspector />
+        </AuthProvider>
+      );
+    });
+
+    await started.promise;
+    expect(screen.getByTestId('auth-loading').textContent).toBe('loading');
+
+    await act(async () => {
+      gate.resolve(null);
+    });
+
+    expect(screen.getByTestId('auth-loading').textContent).toBe('ready');
+    expect(screen.getByTestId('auth-status').textContent).toBe('unauthenticated');
   });
 });

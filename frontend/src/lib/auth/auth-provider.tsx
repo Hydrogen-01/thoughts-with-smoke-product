@@ -63,6 +63,7 @@ export function AuthProvider({
 
   const [session, setSession] = useState<AuthSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const authEpochRef = useRef(0);
 
   // Recreate coordinator when effective client changes; previous coordinator cancelled in effect cleanup
   const coordinator = useMemo(() => {
@@ -98,24 +99,30 @@ export function AuthProvider({
   // Initial session restoration and auth state change subscription
   useEffect(() => {
     let isSubscribed = true;
+    const bootstrapEpoch = authEpochRef.current;
 
     effectiveClient
       .getSession()
       .then((initialSession) => {
         if (isSubscribed) {
-          setSession(initialSession);
+          if (authEpochRef.current === bootstrapEpoch) {
+            setSession(initialSession);
+          }
           setIsLoading(false);
         }
       })
       .catch(() => {
         if (isSubscribed) {
-          setSession(null);
+          if (authEpochRef.current === bootstrapEpoch) {
+            setSession(null);
+          }
           setIsLoading(false);
         }
       });
 
     const unsubscribe = effectiveClient.onAuthStateChange((newSession) => {
       if (isSubscribed) {
+        authEpochRef.current++;
         setSession(newSession);
         setIsLoading(false);
       }
@@ -137,24 +144,31 @@ export function AuthProvider({
   // Route mutations through coordinator for strict FIFO concurrency
   const signInWithPassword = useMemo(() => {
     return (credentials: SignInCredentials) => {
-      return coordinator.enqueueMutation('signInWithPassword', () => {
-        return effectiveClient.signInWithPassword(credentials);
+      return coordinator.enqueueMutation('signInWithPassword', async () => {
+        const session = await effectiveClient.signInWithPassword(credentials);
+        authEpochRef.current++;
+        return session;
       });
     };
   }, [coordinator, effectiveClient]);
 
   const signUpWithPassword = useMemo(() => {
     return (credentials: SignUpCredentials) => {
-      return coordinator.enqueueMutation('signUpWithPassword', () => {
-        return effectiveClient.signUpWithPassword(credentials);
+      return coordinator.enqueueMutation('signUpWithPassword', async () => {
+        const result = await effectiveClient.signUpWithPassword(credentials);
+        if (result.session) {
+          authEpochRef.current++;
+        }
+        return result;
       });
     };
   }, [coordinator, effectiveClient]);
 
   const signOut = useMemo(() => {
     return () => {
-      return coordinator.enqueueMutation('signOut', () => {
-        return effectiveClient.signOut();
+      return coordinator.enqueueMutation('signOut', async () => {
+        await effectiveClient.signOut();
+        authEpochRef.current++;
       });
     };
   }, [coordinator, effectiveClient]);
