@@ -4,6 +4,7 @@ import {
   MOCK_AUTH_USERS_KEY,
   MOCK_AUTH_SESSION_KEY,
   DEFAULT_DEMO_PASSWORD,
+  getSafeErrorType,
 } from '../mock-auth-client';
 import { MemoryStorageDriver } from '../../api/storage/memory-storage-driver';
 import {
@@ -303,6 +304,7 @@ describe('MockAuthClient', () => {
   });
 
   it('safeguard: handles corrupted or malformed stored sessions safely', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const driver = new MemoryStorageDriver();
     driver.setItem(MOCK_AUTH_SESSION_KEY, '{ malformed-unparseable-json');
 
@@ -310,6 +312,7 @@ describe('MockAuthClient', () => {
     expect(await authClient.getSession()).toBeNull();
     expect(await authClient.getUser()).toBeNull();
     expect(JSON.parse(driver.getItem(MOCK_AUTH_SESSION_KEY)!)).toBeNull();
+    warnSpy.mockRestore();
   });
 
   it('safeguard: repeated signOut calls are idempotent and safe', async () => {
@@ -796,6 +799,188 @@ describe('MockAuthClient', () => {
       expect(restored!.user.id).toBe(DEMO_USER_ELENA_ID);
       expect(restored!.user.email).toBe('elena.rostova@example.com');
       expect(restored!.user.display_name).toBe('Elena Rostova');
+    });
+
+    it('safeguard: emits safe diagnostic warning without leaking sensitive data or raw error messages on corrupted session JSON or persistence failure', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      // 1. Corrupted JSON test with sensitive mock tokens inside payload
+      const driver1 = new MemoryStorageDriver();
+      driver1.setItem(
+        MOCK_AUTH_SESSION_KEY,
+        '{ "access_token": "secret-token-12345", "password": "super-secret-password", "email": "leak@example.com", corrupted'
+      );
+      new MockAuthClient({ driver: driver1 });
+
+      expect(warnSpy).toHaveBeenCalled();
+      const corruptedWarning = warnSpy.mock.calls.find((call) =>
+        String(call[0]).includes('Corrupted JSON detected in session storage key')
+      );
+      expect(corruptedWarning).toBeDefined();
+
+      // Ensure no passwords, tokens, user emails, or raw error messages were logged
+      const loggedString = warnSpy.mock.calls.map((c) => c.join(' ')).join('\n');
+      expect(loggedString).not.toContain('password');
+      expect(loggedString).not.toContain('secret-token');
+      expect(loggedString).not.toContain('super-secret-password');
+      expect(loggedString).not.toContain('leak@example.com');
+      // Verify raw V8 error message is NOT logged
+      expect(loggedString).not.toContain('Unexpected token');
+      expect(loggedString).not.toContain('Expected property name');
+      // Verify safe classification is logged
+      expect(loggedString).toContain('ErrorType: SyntaxError');
+      // Verify that no error objects were passed as separate parameters
+      for (const call of warnSpy.mock.calls) {
+        expect(call.length).toBe(1);
+        expect(typeof call[0]).toBe('string');
+      }
+
+      // 2. Storage write failure on startup initial demo session with malicious custom error name
+      warnSpy.mockClear();
+      const failingDriver = new MemoryStorageDriver();
+      const origSetItem = failingDriver.setItem.bind(failingDriver);
+      const secretErrorMessage = 'ConfidentialDiskError: sensitive path /var/secrets/key.db failed';
+      const maliciousCustomErrorName = 'MaliciousCustomErrorPayload_Exfiltrate<script>';
+      failingDriver.setItem = (key, val) => {
+        if (key === MOCK_AUTH_SESSION_KEY) {
+          const customError = new Error(secretErrorMessage);
+          customError.name = maliciousCustomErrorName;
+          throw customError;
+        }
+        origSetItem(key, val);
+      };
+
+      const client = new MockAuthClient({ driver: failingDriver });
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Unable to persist initial demo session')
+      );
+
+      const startupLoggedString = warnSpy.mock.calls.map((c) => c.join(' ')).join('\n');
+      // Crucial: verify that the raw error message and secret paths are NEVER logged
+      expect(startupLoggedString).not.toContain(secretErrorMessage);
+      expect(startupLoggedString).not.toContain('/var/secrets/key.db');
+      // Crucial: verify that custom or malicious error names are NOT logged
+      expect(startupLoggedString).not.toContain(maliciousCustomErrorName);
+      expect(startupLoggedString).not.toContain('StorageWriteError');
+      // Verify safe fallback classification is logged
+      expect(startupLoggedString).toContain('ErrorType: UnknownError');
+      // Verify that only a single formatted string argument was passed
+      for (const call of warnSpy.mock.calls) {
+        expect(call.length).toBe(1);
+        expect(typeof call[0]).toBe('string');
+      }
+
+      // Client still initializes in-memory session successfully
+      expect(await client.getUser()).not.toBeNull();
+
+      warnSpy.mockRestore();
+    });
+
+    it('safeguard: sanitizes custom or malicious error names to UnknownError while preserving safe built-in error types', () => {
+      // Safe ECMAScript built-in error names are preserved
+      expect(getSafeErrorType(new SyntaxError('syntax fail'))).toBe('SyntaxError');
+      expect(getSafeErrorType(new TypeError('type fail'))).toBe('TypeError');
+      expect(getSafeErrorType(new RangeError('range fail'))).toBe('RangeError');
+      expect(getSafeErrorType(new ReferenceError('ref fail'))).toBe('ReferenceError');
+      expect(getSafeErrorType(new URIError('uri fail'))).toBe('URIError');
+      expect(getSafeErrorType(new EvalError('eval fail'))).toBe('EvalError');
+      expect(getSafeErrorType(new Error('generic error'))).toBe('Error');
+
+      // Custom or malicious error names must become UnknownError
+      const customStorageError = new Error('storage failed');
+      customStorageError.name = 'StorageWriteError';
+      expect(getSafeErrorType(customStorageError)).toBe('UnknownError');
+
+      const maliciousExploitError = new Error('exploit');
+      maliciousExploitError.name = 'EXPLOIT_PAYLOAD_<script>';
+      expect(getSafeErrorType(maliciousExploitError)).toBe('UnknownError');
+
+      // Primitive values and arbitrary objects must return UnknownError
+      expect(getSafeErrorType('string error')).toBe('UnknownError');
+      expect(getSafeErrorType(42)).toBe('UnknownError');
+      expect(getSafeErrorType(true)).toBe('UnknownError');
+      expect(getSafeErrorType(Symbol('token'))).toBe('UnknownError');
+      expect(getSafeErrorType(null)).toBe('UnknownError');
+      expect(getSafeErrorType(undefined)).toBe('UnknownError');
+      expect(getSafeErrorType({ name: 'SyntaxError' })).toBe('UnknownError');
+      expect(getSafeErrorType({})).toBe('UnknownError');
+      expect(getSafeErrorType([])).toBe('UnknownError');
+    });
+
+    it('safeguard: getSafeErrorType never throws, even on throwing getters, hostile proxies, or unusual objects', () => {
+      // 1. Error instance whose name getter throws
+      const hostileError = new Error('hostile error message');
+      Object.defineProperty(hostileError, 'name', {
+        get() {
+          throw new Error('Hostile getter detonation!');
+        },
+        configurable: true,
+      });
+
+      expect(() => getSafeErrorType(hostileError)).not.toThrow();
+      expect(getSafeErrorType(hostileError)).toBe('UnknownError');
+
+      // 2. Proxy whose property getter throws
+      const hostileProxy = new Proxy(new Error('target'), {
+        get(_target, prop) {
+          if (prop === 'name') {
+            throw new Error('Proxy name trap failure!');
+          }
+          return Reflect.get(_target, prop);
+        },
+      });
+
+      expect(() => getSafeErrorType(hostileProxy)).not.toThrow();
+      expect(getSafeErrorType(hostileProxy)).toBe('UnknownError');
+
+      // 3. Proxy whose getPrototypeOf trap throws on instanceof check
+      const hostileProtoProxy = new Proxy({}, {
+        getPrototypeOf() {
+          throw new Error('getPrototypeOf trap failure!');
+        },
+      });
+
+      expect(() => getSafeErrorType(hostileProtoProxy)).not.toThrow();
+      expect(getSafeErrorType(hostileProtoProxy)).toBe('UnknownError');
+
+      // 4. Custom Error instance with hostile/malformed properties
+      const customHostile = Object.create(Error.prototype);
+      Object.defineProperty(customHostile, 'name', {
+        value: 12345, // not a string
+      });
+
+      expect(() => getSafeErrorType(customHostile)).not.toThrow();
+      expect(getSafeErrorType(customHostile)).toBe('UnknownError');
+    });
+
+    it('safeguard: MockAuthClient startup remains resilient and logs safe warning when storage throws an error with a throwing getter', () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const failingDriver = new MemoryStorageDriver();
+      const origSetItem = failingDriver.setItem.bind(failingDriver);
+      failingDriver.setItem = (key, val) => {
+        if (key === MOCK_AUTH_SESSION_KEY) {
+          const explodingError = new Error('private key storage failure');
+          Object.defineProperty(explodingError, 'name', {
+            get() {
+              throw new Error('Exploding name getter!');
+            },
+          });
+          throw explodingError;
+        }
+        origSetItem(key, val);
+      };
+
+      // MockAuthClient must not crash
+      expect(() => new MockAuthClient({ driver: failingDriver })).not.toThrow();
+
+      // Diagnostic logging must safely output UnknownError without logging raw messages
+      const loggedString = warnSpy.mock.calls.map((c) => c.join(' ')).join('\n');
+      expect(loggedString).toContain('ErrorType: UnknownError');
+      expect(loggedString).not.toContain('Exploding name getter!');
+      expect(loggedString).not.toContain('private key storage failure');
+
+      warnSpy.mockRestore();
     });
   });
 });

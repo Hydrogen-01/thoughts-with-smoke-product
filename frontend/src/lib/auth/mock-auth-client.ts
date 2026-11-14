@@ -43,6 +43,45 @@ export const MOCK_AUTH_SESSION_KEY = 'thoughts-with-smoke:mock-auth-session:v1';
 
 export const DEFAULT_DEMO_PASSWORD = 'password123';
 
+/**
+ * Private, immutable allowlist of safe ECMAScript built-in error names.
+ * Kept private to prevent runtime modification by external consumers.
+ */
+const SAFE_BUILTIN_ERROR_NAMES: ReadonlySet<string> = Object.freeze(
+  new Set([
+    'Error',
+    'EvalError',
+    'RangeError',
+    'ReferenceError',
+    'SyntaxError',
+    'TypeError',
+    'URIError',
+  ])
+);
+
+/**
+ * Safely extracts a sanitized error classification name for diagnostic logging.
+ *
+ * Guarantees:
+ * 1. Never throws under any circumstances (including hostile property getters or proxies).
+ * 2. Returns only explicitly allowlisted ECMAScript built-in error names.
+ * 3. Returns 'UnknownError' for custom, malformed, malicious, or non-error inputs.
+ * 4. Never exposes raw error objects, messages, stack traces, or credentials.
+ */
+export function getSafeErrorType(err: unknown): string {
+  try {
+    if (err instanceof Error) {
+      const name = err.name;
+      if (typeof name === 'string' && SAFE_BUILTIN_ERROR_NAMES.has(name)) {
+        return name;
+      }
+    }
+  } catch {
+    // Hostile getters, throwing proxies, or unusual objects fall back safely
+  }
+  return 'UnknownError';
+}
+
 interface MockStoredUser {
   user: AuthUser;
   password: string;
@@ -344,8 +383,11 @@ export class MockAuthClient implements AuthClient, MockAuthTestControls {
           return;
         }
       }
-    } catch {
-      // Fallback to baseline
+    } catch (err) {
+      const errorType = getSafeErrorType(err);
+      console.warn(
+        `[MockAuthClient] Unable to parse stored mock users from storage key "${MOCK_AUTH_USERS_KEY}". Falling back to baseline demo users. ErrorType: ${errorType}`
+      );
     }
 
     this.initializeBaselineUsers();
@@ -431,12 +473,21 @@ export class MockAuthClient implements AuthClient, MockAuthTestControls {
         let parsed: unknown;
         try {
           parsed = JSON.parse(raw);
-        } catch {
+        } catch (jsonErr) {
           // Corrupted JSON payload: record explicit signed-out state
           this.currentSession = null;
+          const errorType = getSafeErrorType(jsonErr);
+          console.warn(
+            `[MockAuthClient] Corrupted JSON detected in session storage key "${MOCK_AUTH_SESSION_KEY}". Resetting session state. ErrorType: ${errorType}`
+          );
           try {
             this.driver.setItem(MOCK_AUTH_SESSION_KEY, JSON.stringify(null));
-          } catch {}
+          } catch (sentinelErr) {
+            const sentinelErrorType = getSafeErrorType(sentinelErr);
+            console.warn(
+              `[MockAuthClient] Unable to write signed-out sentinel to "${MOCK_AUTH_SESSION_KEY}" during recovery. ErrorType: ${sentinelErrorType}`
+            );
+          }
           return;
         }
 
@@ -462,15 +513,29 @@ export class MockAuthClient implements AuthClient, MockAuthTestControls {
         this.currentSession = null;
         try {
           this.driver.setItem(MOCK_AUTH_SESSION_KEY, JSON.stringify(null));
-        } catch {}
+        } catch (sentinelErr) {
+          const sentinelErrorType = getSafeErrorType(sentinelErr);
+          console.warn(
+            `[MockAuthClient] Unable to write signed-out sentinel to "${MOCK_AUTH_SESSION_KEY}" for invalid stored session. ErrorType: ${sentinelErrorType}`
+          );
+        }
         return;
       }
-    } catch {
+    } catch (readErr) {
       // Storage read error or other exception
       this.currentSession = null;
+      const errorType = getSafeErrorType(readErr);
+      console.warn(
+        `[MockAuthClient] Storage read error loading session from "${MOCK_AUTH_SESSION_KEY}". ErrorType: ${errorType}`
+      );
       try {
         this.driver.setItem(MOCK_AUTH_SESSION_KEY, JSON.stringify(null));
-      } catch {}
+      } catch (sentinelErr) {
+        const sentinelErrorType = getSafeErrorType(sentinelErr);
+        console.warn(
+          `[MockAuthClient] Unable to write signed-out sentinel to "${MOCK_AUTH_SESSION_KEY}" after storage read error. ErrorType: ${sentinelErrorType}`
+        );
+      }
       return;
     }
 
@@ -482,7 +547,12 @@ export class MockAuthClient implements AuthClient, MockAuthTestControls {
       this.currentSession = this.createSessionForUser(target.user);
       try {
         this.saveSession();
-      } catch {}
+      } catch (saveErr) {
+        const errorType = getSafeErrorType(saveErr);
+        console.warn(
+          `[MockAuthClient] Unable to persist initial demo session to "${MOCK_AUTH_SESSION_KEY}". Session will operate in-memory only. ErrorType: ${errorType}`
+        );
+      }
     } else {
       this.currentSession = null;
     }
@@ -529,7 +599,10 @@ export class MockAuthClient implements AuthClient, MockAuthTestControls {
       try {
         listener(notificationPayload);
       } catch (err) {
-        console.error('[MockAuthClient] Listener callback error:', err);
+        const errorType = getSafeErrorType(err);
+        console.error(
+          `[MockAuthClient] Listener callback invocation failed. ErrorType: ${errorType}`
+        );
       }
     }
   }
