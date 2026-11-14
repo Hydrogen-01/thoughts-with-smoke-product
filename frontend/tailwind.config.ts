@@ -7,6 +7,16 @@ const config: Config = {
     './src/**/*.{ts,tsx,js,jsx}',
   ],
   theme: {
+    screens: {
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
+      '2xl': '1536px',
+      tablet: '640px',
+      laptop: '1024px',
+      desktop: '1440px',
+    },
     container: {
       center: true,
       padding: '2rem',
@@ -20,11 +30,23 @@ const config: Config = {
         brand: {
           orange: '#F48037',
           'orange-hover': '#E06D24',
+          'orange-dark': '#C95F1C',
+          'orange-tint': '#FDE7D8',
           'orange-subtle': 'rgba(244, 128, 55, 0.12)',
           light: '#F2F3F4',
+          paper: '#F2F3F4',
           grey: '#5E6064',
           'grey-subtle': 'rgba(94, 96, 100, 0.15)',
           charcoal: '#212121',
+          'dark-canvas': '#161617',
+          'dark-surface': '#212121',
+          'dark-border': '#35363A',
+          'light-border': '#E1E2E4',
+          // Note surface swatches
+          ember: '#FDE9DA',
+          'ember-dark': '#33261D',
+          ash: '#E6E7E9',
+          'ash-dark': '#2C2D2F',
         },
         // Semantic design tokens for light and dark themes
         border: 'hsl(var(--border))',
@@ -69,23 +91,17 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          'Inter',
+          '"Plus Jakarta Sans"',
+          'system-ui',
           '-apple-system',
           'BlinkMacSystemFont',
           '"Segoe UI"',
           'Roboto',
-          'Helvetica',
-          'Arial',
           'sans-serif',
-        ],
-        serif: [
-          '"Newsreader"',
-          '"Playfair Display"',
-          'Georgia',
-          'serif',
         ],
         mono: [
           '"JetBrains Mono"',
+          'ui-monospace',
           'Menlo',
           'Monaco',
           'monospace',
