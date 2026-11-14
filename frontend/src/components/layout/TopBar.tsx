@@ -38,10 +38,28 @@ export function TopBar({
   // Global "/" keyboard shortcut to focus search input
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
-        e.preventDefault();
-        searchInputRef.current?.focus();
+      // Must be "/" key
+      if (e.key !== '/') return;
+
+      // Ignore when modifiers are pressed (Ctrl, Meta, Alt)
+      if (e.ctrlKey || e.metaKey || e.altKey) {
+        return;
       }
+
+      // Ignore when focus is inside interactive text/form elements or contenteditable
+      const target = e.target as HTMLElement | null;
+      if (target && typeof target.getAttribute === 'function') {
+        const tagName = target.tagName;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tagName)) {
+          return;
+        }
+        if (target.isContentEditable || target.getAttribute('contenteditable') === 'true') {
+          return;
+        }
+      }
+
+      e.preventDefault();
+      searchInputRef.current?.focus();
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -89,8 +107,9 @@ export function TopBar({
             type="text"
             value={localQuery}
             onChange={handleChange}
-            placeholder="Search notes, labels, thoughts..."
+            placeholder="Search notes... (Arriving in Task A.3.5)"
             aria-label="Search notes"
+            title="Search interface shell preview — search filtering arrives in Task A.3.5"
             data-testid="topbar-search-input"
             className="w-full h-10 pl-10 pr-12 rounded-xl bg-card dark:bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange transition-all shadow-xs"
           />
@@ -147,10 +166,11 @@ export function TopBar({
           <ThemeToggle />
         </div>
 
-        {/* User avatar indicator */}
+        {/* User avatar indicator (Demo persona preview) */}
         <div
           className="w-8 h-8 rounded-full bg-brand-charcoal text-white dark:bg-card border border-border flex items-center justify-center font-bold text-xs shrink-0 shadow-xs"
-          title="Active user session"
+          title="Demo Persona: Elena Rostova (Static preview)"
+          aria-label="Demo Persona: Elena Rostova"
         >
           ER
         </div>

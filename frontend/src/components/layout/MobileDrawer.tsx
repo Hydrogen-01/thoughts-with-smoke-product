@@ -104,13 +104,19 @@ export function MobileDrawer({ isOpen, onClose, onNewNote }: MobileDrawerProps) 
           })}
         </nav>
 
-        {/* Footer info */}
-        <div className="p-4 border-t border-border flex items-center justify-between bg-muted/20">
+        {/* Footer info (Demo Persona preview) */}
+        <div className="p-4 border-t border-border flex items-center justify-between bg-muted/20" title="Demo Persona: Elena Rostova (Static preview)">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-brand-charcoal text-white dark:bg-card border border-border flex items-center justify-center font-bold text-xs">
+            <div
+              className="w-8 h-8 rounded-full bg-brand-charcoal text-white dark:bg-card border border-border flex items-center justify-center font-bold text-xs"
+              aria-label="Demo Persona: Elena Rostova"
+            >
               ER
             </div>
-            <span className="text-xs font-semibold text-foreground">Elena Rostova</span>
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-semibold text-foreground">Elena Rostova</span>
+              <span className="text-[10px] text-muted-foreground font-mono">Demo Persona</span>
+            </div>
           </div>
           <ThemeToggle />
         </div>

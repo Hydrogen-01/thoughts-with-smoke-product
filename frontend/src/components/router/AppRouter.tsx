@@ -17,7 +17,7 @@ export interface NavigationContextValue extends RouteState {
 const NavigationContext = createContext<NavigationContextValue | null>(null);
 
 export function parseHash(hash: string): RouteState {
-  // Normalize: remove leading # and trailing slashes
+  // Normalize: remove leading # and any leading/trailing slashes
   const clean = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
 
   if (!clean || clean === 'notes') {
@@ -45,9 +45,23 @@ export function parseHash(hash: string): RouteState {
   }
 
   // Deep link match: notes/:id
-  const notesMatch = clean.match(/^notes\/(.+)$/);
-  if (notesMatch) {
-    return { view: 'notes', noteId: notesMatch[1], rawHash: hash };
+  // Must have exactly two segments: ['notes', ':id']
+  const segments = clean.split('/');
+  if (segments[0] === 'notes') {
+    if (segments.length === 2 && segments[1].length > 0) {
+      try {
+        const decodedId = decodeURIComponent(segments[1]);
+        if (decodedId.trim().length > 0) {
+          return { view: 'notes', noteId: decodedId, rawHash: hash };
+        }
+      } catch {
+        // Malformed URI percent encoding (e.g. %invalid, %E0%A4%A)
+        // Fall back safely without throwing
+        return { view: 'notes', noteId: null, rawHash: hash };
+      }
+    }
+    // Extra segments (e.g. notes/123/edit) or empty ID fallback safely to notes view
+    return { view: 'notes', noteId: null, rawHash: hash };
   }
 
   // Unrecognized routes default safely to 'notes'

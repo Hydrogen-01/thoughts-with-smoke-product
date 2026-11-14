@@ -78,32 +78,9 @@ function AppContent() {
   const { view, navigate } = useNavigation();
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [quickInput, setQuickInput] = useState('');
-  const [cards, setCards] = useState<ShellDemoCard[]>(DEMO_CARDS);
 
-  const handleTogglePin = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setCards((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, isPinned: !c.isPinned } : c))
-    );
-  };
-
-  const handleQuickCreate = () => {
-    if (!quickInput.trim()) return;
-    const newCard: ShellDemoCard = {
-      id: `demo-${Date.now()}`,
-      title: quickInput.trim(),
-      body: 'Created via quick-capture bar. Ready for plain-text editing in Task A.3.3.',
-      isPinned: false,
-      surface: 'paper',
-      updatedAt: 'Just now',
-    };
-    setCards([newCard, ...cards]);
-    setQuickInput('');
-  };
-
-  // Filter based on view
-  const visibleCards = cards.filter((c) => {
+  // Filter static demo cards based on active view
+  const visibleCards = DEMO_CARDS.filter((c) => {
     if (view === 'pinned') return c.isPinned;
     if (view === 'archive' || view === 'trash') return false;
     return true;
@@ -129,7 +106,7 @@ function AppContent() {
   const renderCard = (card: ShellDemoCard) => (
     <article
       key={card.id}
-      className={`rounded-2xl p-5 border text-card-foreground shadow-xs note-card-hover flex flex-col justify-between group cursor-pointer ${getSurfaceClass(
+      className={`rounded-2xl p-5 border text-card-foreground shadow-xs flex flex-col justify-between cursor-default select-text ${getSurfaceClass(
         card.surface
       )}`}
       data-testid={`note-card-${card.id}`}
@@ -139,17 +116,14 @@ function AppContent() {
           <h3 className="font-sans font-bold text-[15px] leading-snug tracking-tight text-foreground line-clamp-2">
             {card.title}
           </h3>
-          <button
-            onClick={(e) => handleTogglePin(card.id, e)}
-            aria-label={card.isPinned ? 'Unpin note' : 'Pin note'}
-            className={`p-1.5 rounded-lg transition-colors shrink-0 ${
-              card.isPinned
-                ? 'text-brand-orange bg-brand-orange/10'
-                : 'text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground hover:bg-muted/40'
-            }`}
-          >
-            <Pin className={`w-3.5 h-3.5 ${card.isPinned ? 'fill-current' : ''}`} />
-          </button>
+          {card.isPinned && (
+            <span
+              aria-label="Pinned note preview"
+              className="p-1.5 rounded-lg text-brand-orange bg-brand-orange/10 shrink-0"
+            >
+              <Pin className="w-3.5 h-3.5 fill-current" />
+            </span>
+          )}
         </div>
 
         <p className="font-sans text-[13px] leading-relaxed text-muted-foreground whitespace-pre-line line-clamp-4">
@@ -159,10 +133,14 @@ function AppContent() {
 
       <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
         <span>{card.updatedAt}</span>
-        {card.isChecklist && (
+        {card.isChecklist ? (
           <span className="flex items-center gap-1 text-brand-orange font-sans font-medium text-xs">
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>Checklist</span>
+          </span>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wider">
+            Demo Card
           </span>
         )}
       </div>
@@ -177,32 +155,41 @@ function AppContent() {
       onViewModeChange={setViewMode}
     >
       <div className="space-y-8" data-testid="dashboard-workspace">
-        {/* Quick Note Capture Bar */}
+        {/* Quick Note Capture Bar (Disabled shell preview for Task A.3.1) */}
         {(view === 'notes' || view === 'pinned') && (
           <div className="max-w-[620px] mx-auto w-full">
-            <div className="relative flex items-center p-1.5 rounded-2xl bg-card border border-border shadow-sm focus-within:ring-2 focus-within:ring-brand-orange/30 focus-within:border-brand-orange transition-all">
+            <div className="relative flex items-center p-1.5 rounded-2xl bg-card/60 border border-border/80 shadow-xs opacity-75">
               <input
                 type="text"
-                value={quickInput}
-                onChange={(e) => setQuickInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleQuickCreate()}
-                placeholder="Take a quick thought or note..."
-                aria-label="Quick note capture"
-                className="w-full px-4 py-2 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden"
+                disabled
+                placeholder="Quick note capture arriving in Task A.3.3..."
+                aria-label="Quick note capture preview"
+                className="w-full px-4 py-2 bg-transparent text-sm text-muted-foreground placeholder:text-muted-foreground/70 cursor-not-allowed focus:outline-hidden"
                 data-testid="quick-note-input"
               />
               <Button
-                variant="default"
+                variant="outline"
                 size="sm"
-                onClick={handleQuickCreate}
-                disabled={!quickInput.trim()}
-                className="rounded-xl px-3.5 h-8 gap-1.5 shrink-0"
+                disabled
+                className="rounded-xl px-3.5 h-8 gap-1.5 shrink-0 opacity-60 cursor-not-allowed text-xs font-mono"
                 data-testid="quick-note-submit"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Capture</span>
+                <span>Task A.3.3</span>
               </Button>
             </div>
+          </div>
+        )}
+
+        {/* Search Shell Status Notice (A.3.1 shell preview) */}
+        {searchQuery.trim().length > 0 && (
+          <div
+            role="status"
+            className="p-3.5 rounded-xl border border-dashed border-brand-orange/40 bg-brand-orange/5 text-xs font-mono text-muted-foreground flex flex-col sm:flex-row sm:items-center justify-between gap-1"
+            data-testid="search-status-notice"
+          >
+            <span>Search query: &quot;{searchQuery}&quot;</span>
+            <span className="text-brand-orange font-semibold">Note search filtering arrives in Task A.3.5</span>
           </div>
         )}
 
@@ -218,8 +205,10 @@ function AppContent() {
           </div>
 
           <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
+            <span className="px-2 py-0.5 rounded-full bg-brand-orange/10 text-brand-orange border border-brand-orange/20 font-medium">
+              Demo Shell Preview
+            </span>
             <Sparkles className="w-3.5 h-3.5 text-brand-orange" />
-            <span className="hidden sm:inline">Shell & Brand Verified</span>
           </div>
         </div>
 

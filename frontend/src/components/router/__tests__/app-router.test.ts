@@ -17,14 +17,89 @@ describe('AppRouter Hash Parser & Navigation Suite', () => {
     expect(parseHash('#/register')).toEqual({ view: 'register', noteId: null, rawHash: '#/register' });
   });
 
-  it('parses deep-link note IDs correctly', () => {
+  it('parses plain deep-link note IDs correctly', () => {
     const res = parseHash('#/notes/note_abc_123');
     expect(res.view).toBe('notes');
     expect(res.noteId).toBe('note_abc_123');
   });
 
-  it('safely normalizes unrecognized and malformed routes to notes view', () => {
-    expect(parseHash('#/unknown/path').view).toBe('notes');
+  it('safely decodes URI-encoded note IDs', () => {
+    // Spaces, hashes, question marks, and encoded slashes
+    expect(parseHash('#/notes/note%20with%20spaces')).toEqual({
+      view: 'notes',
+      noteId: 'note with spaces',
+      rawHash: '#/notes/note%20with%20spaces',
+    });
+    expect(parseHash('#/notes/spec%23tag%3Fquery')).toEqual({
+      view: 'notes',
+      noteId: 'spec#tag?query',
+      rawHash: '#/notes/spec%23tag%3Fquery',
+    });
+    expect(parseHash('#/notes/nested%2Fsegment')).toEqual({
+      view: 'notes',
+      noteId: 'nested/segment',
+      rawHash: '#/notes/nested%2Fsegment',
+    });
+  });
+
+  it('handles malformed URI percent encoding without throwing', () => {
+    // Truncated multi-byte UTF-8 percent-sequence
+    expect(() => parseHash('#/notes/%E0%A4%A')).not.toThrow();
+    expect(parseHash('#/notes/%E0%A4%A')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes/%E0%A4%A',
+    });
+
+    // Invalid hex sequence
+    expect(() => parseHash('#/notes/%ZZ')).not.toThrow();
+    expect(parseHash('#/notes/%ZZ')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes/%ZZ',
+    });
+
+    // Trailing lone percent
+    expect(() => parseHash('#/notes/%')).not.toThrow();
+    expect(parseHash('#/notes/%')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes/%',
+    });
+  });
+
+  it('rejects extra path segments and enforces exactly one note ID segment', () => {
+    // Extra sub-paths such as /edit or /versions
+    expect(parseHash('#/notes/note-123/edit')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes/note-123/edit',
+    });
+    expect(parseHash('#/notes/note-123/history/v2')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes/note-123/history/v2',
+    });
+
+    // Trailing slash with no ID segment
+    expect(parseHash('#/notes/')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes/',
+    });
+  });
+
+  it('safely normalizes unknown and arbitrary routes to notes view', () => {
+    expect(parseHash('#/unknown')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/unknown',
+    });
+    expect(parseHash('#/settings/profile')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/settings/profile',
+    });
     expect(parseHash('#///gibberish').view).toBe('notes');
   });
 });
