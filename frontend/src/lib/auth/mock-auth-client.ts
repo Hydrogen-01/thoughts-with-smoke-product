@@ -618,13 +618,17 @@ export class MockAuthClient implements AuthClient, MockAuthTestControls {
       // Demo email aliases for convenience
       if (
         stored.user.id === DEMO_USER_ELENA_ID &&
-        (normalized === 'elena@example.com' || normalized === 'elena.rostova@example.com')
+        (normalized === 'elena@example.com' ||
+          normalized === 'elena.rostova@example.com' ||
+          normalized === 'elena@thoughtswithsmoke.dev')
       ) {
         return stored;
       }
       if (
         stored.user.id === DEMO_USER_MARCUS_ID &&
-        (normalized === 'marcus@example.com' || normalized === 'marcus.vance@example.com')
+        (normalized === 'marcus@example.com' ||
+          normalized === 'marcus.vance@example.com' ||
+          normalized === 'marcus@thoughtswithsmoke.dev')
       ) {
         return stored;
       }

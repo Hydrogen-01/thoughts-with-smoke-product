@@ -4,6 +4,13 @@
  */
 
 /**
+ * Authentication mode discriminant.
+ * - 'mock': In-memory and LocalStorage mock auth client with seeded demo personas.
+ * - 'supabase': Production Supabase Auth integration.
+ */
+export type AuthMode = 'mock' | 'supabase';
+
+/**
  * Representation of an authenticated user identity.
  */
 export interface AuthUser {

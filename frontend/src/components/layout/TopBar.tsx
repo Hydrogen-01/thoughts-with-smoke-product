@@ -9,6 +9,7 @@ import {
 import { Button } from '../ui/button';
 import { ThemeToggle } from '../theme/theme-toggle';
 import { BrandLogo } from '../brand/BrandLogo';
+import { UserProfileMenu } from '../auth/UserProfileMenu';
 
 export interface TopBarProps {
   searchQuery?: string;
@@ -169,14 +170,8 @@ export function TopBar({
           <ThemeToggle />
         </div>
 
-        {/* User avatar indicator (Demo persona preview) */}
-        <div
-          className="w-8 h-8 rounded-full bg-brand-charcoal text-white dark:bg-card border border-border flex items-center justify-center font-bold text-xs shrink-0 shadow-xs"
-          title="Demo Persona: Elena Rostova (Static preview)"
-          aria-label="Demo Persona: Elena Rostova"
-        >
-          ER
-        </div>
+        {/* User Profile & Account Menu */}
+        <UserProfileMenu variant="compact" />
       </div>
     </header>
   );
