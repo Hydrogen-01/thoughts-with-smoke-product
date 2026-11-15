@@ -17,36 +17,43 @@ export interface NavigationContextValue extends RouteState {
 const NavigationContext = createContext<NavigationContextValue | null>(null);
 
 export function parseHash(hash: string): RouteState {
-  // Normalize: remove leading # and any leading/trailing slashes
-  const clean = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
+  // Strip leading '#' and optional leading '/'
+  const path = hash.replace(/^#\/?/, '');
 
-  if (!clean || clean === 'notes') {
+  // Normalized clean path for standard top-level views (ignoring trailing slashes)
+  const cleanView = path.replace(/\/+$/, '');
+
+  if (!cleanView || cleanView === 'notes') {
     return { view: 'notes', noteId: null, rawHash: hash };
   }
 
-  if (clean === 'pinned') {
+  if (cleanView === 'pinned') {
     return { view: 'pinned', noteId: null, rawHash: hash };
   }
 
-  if (clean === 'archive') {
+  if (cleanView === 'archive') {
     return { view: 'archive', noteId: null, rawHash: hash };
   }
 
-  if (clean === 'trash') {
+  if (cleanView === 'trash') {
     return { view: 'trash', noteId: null, rawHash: hash };
   }
 
-  if (clean === 'login') {
+  if (cleanView === 'login') {
     return { view: 'login', noteId: null, rawHash: hash };
   }
 
-  if (clean === 'register') {
+  if (cleanView === 'register') {
     return { view: 'register', noteId: null, rawHash: hash };
   }
 
   // Deep link match: notes/:id
-  // Must have exactly two segments: ['notes', ':id']
-  const segments = clean.split('/');
+  // Must preserve raw segments from 'path' without stripping trailing slashes.
+  // A valid deep link must have exactly two non-empty segments: ['notes', ':id'].
+  // If there are trailing slashes (e.g. notes/note-123/ or notes/note-123//),
+  // path.split('/') produces 3 or more segments (e.g. ['notes', 'note-123', '']),
+  // which violates the exactly-two-segments invariant and rejects the deep link.
+  const segments = path.split('/');
   if (segments[0] === 'notes') {
     if (segments.length === 2 && segments[1].length > 0) {
       try {
@@ -60,7 +67,8 @@ export function parseHash(hash: string): RouteState {
         return { view: 'notes', noteId: null, rawHash: hash };
       }
     }
-    // Extra segments (e.g. notes/123/edit) or empty ID fallback safely to notes view
+    // Trailing slashes (e.g. notes/note-123/), extra segments (e.g. notes/123/edit),
+    // or empty ID fallback safely to notes view with noteId: null
     return { view: 'notes', noteId: null, rawHash: hash };
   }
 

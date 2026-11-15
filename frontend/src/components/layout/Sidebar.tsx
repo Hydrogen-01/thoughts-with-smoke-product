@@ -19,7 +19,7 @@ export interface SidebarProps {
   onNewNote?: () => void;
 }
 
-export function Sidebar({ className = '', onNewNote }: SidebarProps) {
+export function Sidebar({ className = '', onNewNote: _onNewNote }: SidebarProps) {
   const { view, navigate } = useNavigation();
 
   const navItems: Array<{
@@ -49,17 +49,19 @@ export function Sidebar({ className = '', onNewNote }: SidebarProps) {
         </div>
       </div>
 
-      {/* New Note Action */}
+      {/* New Note Action (Disabled shell preview for Task A.3.1) */}
       <div className="p-3 laptop:p-4">
         {/* Desktop / Laptop: Full button */}
         <Button
-          variant="default"
-          onClick={onNewNote}
-          className="hidden laptop:flex w-full items-center justify-center gap-2 h-10 px-4 rounded-xl font-semibold shadow-sm hover:translate-y-[-1px] transition-transform"
+          variant="outline"
+          disabled
+          className="hidden laptop:flex w-full items-center justify-center gap-2 h-10 px-4 rounded-xl font-semibold shadow-xs opacity-60 cursor-not-allowed border-dashed border-border"
           data-testid="sidebar-new-note-desktop"
+          title="Note creation arrives in Task A.3.3"
+          aria-label="New note (Arriving in Task A.3.3)"
         >
-          <Plus className="w-4 h-4 shrink-0" />
-          <span>New note</span>
+          <Plus className="w-4 h-4 shrink-0 opacity-60" />
+          <span>New note (A.3.3)</span>
         </Button>
 
         {/* Tablet: Icon-only button with tooltip */}
@@ -67,17 +69,18 @@ export function Sidebar({ className = '', onNewNote }: SidebarProps) {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="default"
+                variant="outline"
                 size="icon"
-                onClick={onNewNote}
-                className="w-10 h-10 rounded-xl shadow-sm"
-                aria-label="New note"
+                disabled
+                className="w-10 h-10 rounded-xl shadow-xs opacity-60 cursor-not-allowed border-dashed border-border"
+                aria-label="New note (Arriving in Task A.3.3)"
+                title="Note creation arrives in Task A.3.3"
                 data-testid="sidebar-new-note-tablet"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 opacity-60" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="right">New note</TooltipContent>
+            <TooltipContent side="right">New note (Arrives in Task A.3.3)</TooltipContent>
           </Tooltip>
         </div>
       </div>

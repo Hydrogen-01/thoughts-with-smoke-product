@@ -42,6 +42,50 @@ describe('AppRouter Hash Parser & Navigation Suite', () => {
     });
   });
 
+  it('correctly validates trailing slashes in note deep links', () => {
+    // Valid deep link without trailing slash
+    expect(parseHash('#/notes/note-123')).toEqual({
+      view: 'notes',
+      noteId: 'note-123',
+      rawHash: '#/notes/note-123',
+    });
+
+    // Rejected deep link with single trailing slash
+    expect(parseHash('#/notes/note-123/')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes/note-123/',
+    });
+
+    // Rejected deep link with multiple trailing slashes
+    expect(parseHash('#/notes/note-123//')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes/note-123//',
+    });
+
+    // Notes listing with trailing slash safely resolves to notes listing
+    expect(parseHash('#/notes/')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes/',
+    });
+
+    // Notes listing with multiple trailing slashes safely resolves to notes listing
+    expect(parseHash('#/notes//')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes//',
+    });
+
+    // Encoded IDs with trailing slashes are also rejected
+    expect(parseHash('#/notes/note%20123/')).toEqual({
+      view: 'notes',
+      noteId: null,
+      rawHash: '#/notes/note%20123/',
+    });
+  });
+
   it('handles malformed URI percent encoding without throwing', () => {
     // Truncated multi-byte UTF-8 percent-sequence
     expect(() => parseHash('#/notes/%E0%A4%A')).not.toThrow();

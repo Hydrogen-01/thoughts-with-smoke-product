@@ -14,6 +14,7 @@ export interface TopBarProps {
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
   onMenuToggle?: () => void;
+  menuTriggerRef?: React.Ref<HTMLButtonElement>;
   viewMode?: 'grid' | 'list';
   onViewModeChange?: (mode: 'grid' | 'list') => void;
   className?: string;
@@ -23,6 +24,7 @@ export function TopBar({
   searchQuery = '',
   onSearchChange,
   onMenuToggle,
+  menuTriggerRef,
   viewMode = 'grid',
   onViewModeChange,
   className = '',
@@ -86,6 +88,7 @@ export function TopBar({
       {/* Mobile Branding & Drawer Trigger */}
       <div className="flex items-center gap-3 tablet:hidden shrink-0">
         <Button
+          ref={menuTriggerRef}
           variant="ghost"
           size="icon"
           onClick={onMenuToggle}

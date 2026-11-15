@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import { TooltipProvider } from '../../ui/tooltip';
 import { NavigationProvider } from '../../router/AppRouter';
 import { AppShell } from '../AppShell';
@@ -62,6 +62,19 @@ describe('AppShell & Brand System Layout Suite', () => {
 
     // Check sidebar persona label
     expect(screen.getByText('Demo Persona')).toBeInTheDocument();
+  });
+
+  it('renders sidebar New Note buttons as visibly disabled shell preview for Task A.3.3', () => {
+    renderWithProviders(<AppShell />);
+
+    const desktopNewNote = screen.getByTestId('sidebar-new-note-desktop');
+    expect(desktopNewNote).toBeDisabled();
+    expect(desktopNewNote).toHaveTextContent('New note (A.3.3)');
+    expect(desktopNewNote).toHaveAttribute('title', 'Note creation arrives in Task A.3.3');
+
+    const tabletNewNote = screen.getByTestId('sidebar-new-note-tablet');
+    expect(tabletNewNote).toBeDisabled();
+    expect(tabletNewNote).toHaveAttribute('aria-label', 'New note (Arriving in Task A.3.3)');
   });
 });
 
@@ -207,6 +220,44 @@ describe('Mobile Navigation & Accessibility Suite', () => {
     fireEvent.click(pinnedNavItem);
     expect(window.location.hash).toBe('#/pinned');
     expect(screen.queryByTestId('mobile-drawer')).not.toBeInTheDocument();
+  });
+
+  it('manages focus correctly when opening and closing mobile drawer with Escape', async () => {
+    renderWithProviders(<AppShell />);
+
+    const menuTrigger = screen.getByTestId('mobile-menu-trigger');
+    menuTrigger.focus();
+    expect(menuTrigger).toHaveFocus();
+
+    // Open drawer
+    fireEvent.click(menuTrigger);
+
+    const drawer = screen.getByTestId('mobile-drawer');
+    expect(drawer).toBeInTheDocument();
+
+    // Opening the drawer moves focus inside the dialog
+    expect(drawer.contains(document.activeElement)).toBe(true);
+
+    // Press Escape
+    fireEvent.keyDown(drawer, { key: 'Escape', code: 'Escape' });
+    expect(screen.queryByTestId('mobile-drawer')).not.toBeInTheDocument();
+
+    // Focus returns to the original menu trigger
+    await waitFor(() => {
+      expect(menuTrigger).toHaveFocus();
+    });
+  });
+
+  it('renders mobile New Note button as visibly disabled shell preview for Task A.3.3', () => {
+    renderWithProviders(<AppShell />);
+
+    const menuTrigger = screen.getByTestId('mobile-menu-trigger');
+    fireEvent.click(menuTrigger);
+
+    const mobileNewNote = screen.getByTestId('mobile-new-note');
+    expect(mobileNewNote).toBeDisabled();
+    expect(mobileNewNote).toHaveTextContent('New note (Arrives in A.3.3)');
+    expect(mobileNewNote).toHaveAttribute('title', 'Note creation arrives in Task A.3.3');
   });
 });
 

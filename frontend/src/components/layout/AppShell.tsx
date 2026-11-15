@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, useRef, type ReactNode } from 'react';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { MobileDrawer } from './MobileDrawer';
@@ -22,6 +22,7 @@ export function AppShell({
   onViewModeChange,
 }: AppShellProps) {
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="relative min-h-screen flex bg-background text-foreground antialiased selection:bg-brand-orange/20 selection:text-foreground">
@@ -36,6 +37,7 @@ export function AppShell({
         isOpen={isMobileDrawerOpen}
         onClose={() => setIsMobileDrawerOpen(false)}
         onNewNote={onNewNote}
+        triggerRef={menuTriggerRef}
       />
 
       {/* Main Content Column */}
@@ -44,6 +46,7 @@ export function AppShell({
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
           onMenuToggle={() => setIsMobileDrawerOpen(true)}
+          menuTriggerRef={menuTriggerRef}
           viewMode={viewMode}
           onViewModeChange={onViewModeChange}
         />

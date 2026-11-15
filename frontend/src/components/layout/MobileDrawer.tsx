@@ -17,10 +17,19 @@ export interface MobileDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onNewNote?: () => void;
+  triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
-export function MobileDrawer({ isOpen, onClose, onNewNote }: MobileDrawerProps) {
+export function MobileDrawer({ isOpen, onClose, onNewNote: _onNewNote, triggerRef }: MobileDrawerProps) {
   const { view, navigate } = useNavigation();
+  const previousActiveElementRef = React.useRef<HTMLElement | null>(null);
+
+  // Capture focused trigger when drawer opens to guarantee focus restoration
+  React.useEffect(() => {
+    if (isOpen) {
+      previousActiveElementRef.current = document.activeElement as HTMLElement | null;
+    }
+  }, [isOpen]);
 
   const navItems: Array<{
     id: AppView;
@@ -38,14 +47,16 @@ export function MobileDrawer({ isOpen, onClose, onNewNote }: MobileDrawerProps) 
     onClose();
   };
 
-  const handleNewNoteClick = () => {
-    onClose();
-    onNewNote?.();
-  };
-
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        onCloseAutoFocus={(e) => {
+          const targetToFocus = triggerRef?.current || previousActiveElementRef.current;
+          if (targetToFocus && typeof targetToFocus.focus === 'function') {
+            e.preventDefault();
+            targetToFocus.focus();
+          }
+        }}
         className="fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw] h-full p-0 bg-card border-r border-border shadow-2xl rounded-none data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left duration-200"
         data-testid="mobile-drawer"
       >
@@ -63,15 +74,18 @@ export function MobileDrawer({ isOpen, onClose, onNewNote }: MobileDrawerProps) 
           </Button>
         </DialogHeader>
 
-        {/* New Note CTA */}
+        {/* New Note CTA (Disabled shell preview for Task A.3.1) */}
         <div className="p-4 pb-2">
           <Button
-            variant="default"
-            onClick={handleNewNoteClick}
-            className="w-full flex items-center justify-center gap-2 h-10 rounded-xl font-semibold shadow-sm"
+            variant="outline"
+            disabled
+            className="w-full flex items-center justify-center gap-2 h-10 rounded-xl font-semibold shadow-xs opacity-60 cursor-not-allowed border-dashed border-border"
+            title="Note creation arrives in Task A.3.3"
+            aria-label="New note (Arriving in Task A.3.3)"
+            data-testid="mobile-new-note"
           >
-            <Plus className="w-4 h-4" />
-            <span>New note</span>
+            <Plus className="w-4 h-4 opacity-60" />
+            <span>New note (Arrives in A.3.3)</span>
           </Button>
         </div>
 
