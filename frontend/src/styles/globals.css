@@ -5,8 +5,8 @@
 @layer base {
   :root {
     /* Brand Foundation: #F2F3F4 light background, #212121 charcoal text, #F48037 orange accent */
-    --background: 210 7% 95%;       /* #F2F3F4 */
-    --foreground: 0 0% 13%;         /* #212121 */
+    --background: 210 7% 95%;       /* #F2F3F4 Paper White */
+    --foreground: 0 0% 13%;         /* #212121 Charcoal Black */
 
     --card: 0 0% 100%;             /* #FFFFFF */
     --card-foreground: 0 0% 13%;    /* #212121 */
@@ -14,58 +14,62 @@
     --popover: 0 0% 100%;          /* #FFFFFF */
     --popover-foreground: 0 0% 13%; /* #212121 */
 
-    --primary: 23 90% 59%;          /* #F48037 (Orange) */
+    --primary: 23 90% 59%;          /* #F48037 Primary Orange */
     --primary-foreground: 0 0% 100%;/* #FFFFFF */
     --primary-hover: 23 75% 51%;    /* #E06D24 */
+    --primary-dark: 23 75% 45%;     /* #C95F1C Dark Orange */
+    --primary-tint: 24 88% 92%;     /* #FDE7D8 Orange Tint */
 
     --secondary: 210 10% 90%;       /* #E2E5E8 */
     --secondary-foreground: 0 0% 13%;/* #212121 */
 
     --muted: 210 8% 89%;           /* #DFE2E5 */
-    --muted-foreground: 220 3% 38%; /* #5E6064 (Grey) */
+    --muted-foreground: 220 3% 38%; /* #5E6064 Smoke Grey */
 
-    --accent: 23 90% 96%;           /* Subtle warm orange tint */
-    --accent-foreground: 23 85% 42%;
+    --accent: 24 88% 92%;           /* #FDE7D8 Orange Tint */
+    --accent-foreground: 23 75% 45%;/* #C95F1C */
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 5% 82%;           /* #CDD0D4 */
-    --input: 220 5% 82%;
+    --border: 220 5% 89%;           /* #E1E2E4 Light Border */
+    --input: 220 5% 89%;
     --ring: 23 90% 59%;             /* #F48037 */
 
-    --radius: 0.5rem;
+    --radius: 1rem;                 /* 16px card radius per DESIGN_SPEC */
   }
 
   .dark {
-    /* Dark Theme: #212121 charcoal canvas, #F2F3F4 text, #F48037 accent */
-    --background: 0 0% 13%;         /* #212121 */
-    --foreground: 210 7% 95%;       /* #F2F3F4 */
+    /* Dark Theme: #161617 canvas, #212121 surface, #F2F3F4 text, #35363A border, #F48037 accent */
+    --background: 240 2% 9%;        /* #161617 Dark Canvas */
+    --foreground: 210 7% 95%;       /* #F2F3F4 Text */
 
-    --card: 0 0% 16.5%;            /* #2A2A2A */
+    --card: 0 0% 13%;              /* #212121 Charcoal Surface */
     --card-foreground: 210 7% 95%;  /* #F2F3F4 */
 
-    --popover: 0 0% 16.5%;         /* #2A2A2A */
+    --popover: 0 0% 13%;           /* #212121 */
     --popover-foreground: 210 7% 95%;/* #F2F3F4 */
 
-    --primary: 23 90% 59%;          /* #F48037 (Orange) */
-    --primary-foreground: 0 0% 100%;/* #FFFFFF */
+    --primary: 23 90% 59%;          /* #F48037 Primary Orange */
+    --primary-foreground: 0 0% 13%; /* #212121 */
     --primary-hover: 23 85% 65%;
+    --primary-dark: 23 75% 45%;     /* #C95F1C */
+    --primary-tint: 24 40% 18%;     /* Dark orange tint */
 
-    --secondary: 0 0% 20%;          /* #333333 */
+    --secondary: 0 0% 18%;          /* #2D2D2F */
     --secondary-foreground: 210 7% 95%;/* #F2F3F4 */
 
-    --muted: 0 0% 20%;             /* #333333 */
-    --muted-foreground: 220 5% 65%; /* #A0A4A8 */
+    --muted: 0 0% 18%;             /* #2D2D2F */
+    --muted-foreground: 220 3% 65%; /* #A3A5A9 Muted Text */
 
-    --accent: 23 70% 18%;           /* Muted dark orange accent */
+    --accent: 24 40% 18%;           /* Dark warm accent */
     --accent-foreground: 23 90% 70%;
 
     --destructive: 0 62% 35%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 23%;            /* #3B3B3B */
-    --input: 0 0% 23%;
+    --border: 225 4% 22%;           /* #35363A Dark Border */
+    --input: 225 4% 22%;
     --ring: 23 90% 59%;             /* #F48037 */
   }
 
@@ -76,6 +80,41 @@
   body {
     @apply bg-background text-foreground antialiased min-h-screen selection:bg-brand-orange/20 selection:text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  /* Subtle atmospheric smoke gradients */
+  .smoke-gradient-light {
+    background: radial-gradient(circle at 15% 20%, rgba(94, 96, 100, 0.04), transparent 50%),
+                radial-gradient(circle at 85% 80%, rgba(244, 128, 55, 0.03), transparent 45%);
+  }
+  .smoke-gradient-dark {
+    background: radial-gradient(circle at 20% 15%, rgba(42, 42, 44, 0.6), transparent 55%),
+                radial-gradient(circle at 80% 85%, rgba(244, 128, 55, 0.05), transparent 50%);
+  }
+
+  /* Note card lift and transition */
+  .note-card-hover {
+    transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  }
+  .note-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px -16px rgba(33, 33, 33, 0.25);
+  }
+  .dark .note-card-hover:hover {
+    box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-card-hover:hover {
+    transform: none !important;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
