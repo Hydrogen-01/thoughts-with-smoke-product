@@ -266,14 +266,14 @@ describe('App Demonstration Content & Shell Boundaries Suite', () => {
     window.location.hash = '';
   });
 
-  it('renders dashboard workspace with static demo cards and clear demo labels', () => {
+  it('renders dashboard workspace with static demo cards and clear demo labels', async () => {
     render(
       <TooltipProvider delayDuration={0}>
         <App />
       </TooltipProvider>
     );
 
-    expect(screen.getByTestId('dashboard-workspace')).toBeInTheDocument();
+    expect(await screen.findByTestId('dashboard-workspace')).toBeInTheDocument();
     expect(screen.getByText('Demo Shell Preview')).toBeInTheDocument();
     expect(screen.getByTestId('pinned-notes-grid')).toBeInTheDocument();
     expect(screen.getByTestId('other-notes-grid')).toBeInTheDocument();
@@ -283,14 +283,14 @@ describe('App Demonstration Content & Shell Boundaries Suite', () => {
     expect(demoCardTags.length).toBeGreaterThan(0);
   });
 
-  it('renders quick-note capture bar as visibly disabled future feature for Task A.3.3', () => {
+  it('renders quick-note capture bar as visibly disabled future feature for Task A.3.3', async () => {
     render(
       <TooltipProvider delayDuration={0}>
         <App />
       </TooltipProvider>
     );
 
-    const quickInput = screen.getByTestId('quick-note-input');
+    const quickInput = await screen.findByTestId('quick-note-input');
     const quickSubmit = screen.getByTestId('quick-note-submit');
 
     expect(quickInput).toBeDisabled();
@@ -302,14 +302,14 @@ describe('App Demonstration Content & Shell Boundaries Suite', () => {
     expect(quickSubmit).toHaveTextContent('Task A.3.3');
   });
 
-  it('displays search shell status notice when search query is typed without mutating cards', () => {
+  it('displays search shell status notice when search query is typed without mutating cards', async () => {
     render(
       <TooltipProvider delayDuration={0}>
         <App />
       </TooltipProvider>
     );
 
-    const searchInput = screen.getByTestId('topbar-search-input');
+    const searchInput = await screen.findByTestId('topbar-search-input');
     fireEvent.change(searchInput, { target: { value: 'FastAPI' } });
 
     const statusNotice = screen.getByTestId('search-status-notice');

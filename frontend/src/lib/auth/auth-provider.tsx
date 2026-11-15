@@ -17,6 +17,7 @@ import {
 } from 'react';
 import type { AuthClient } from './auth-client.interface';
 import type {
+  AuthMode,
   AuthUser,
   AuthSession,
   SignInCredentials,
@@ -33,6 +34,7 @@ export interface AuthContextValue {
   session: AuthSession | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  mode: AuthMode;
   client: AuthClient;
   coordinatorId: string;
   signInWithPassword: (credentials: SignInCredentials) => Promise<AuthSession>;
@@ -134,8 +136,9 @@ export function AuthProvider({
     };
   }, [effectiveClient]);
 
-  // Complete coordinator cancellation on unmount
+  // Complete coordinator cancellation on unmount; restore if remounted (React 18 StrictMode)
   useEffect(() => {
+    coordinator.isCancelled = false;
     return () => {
       coordinator.cancel();
     };
@@ -173,17 +176,27 @@ export function AuthProvider({
     };
   }, [coordinator, effectiveClient]);
 
+  const effectiveMode: AuthMode = config?.mode ?? 'mock';
+
   const contextValue = useMemo<AuthContextValue>(() => ({
     user: session?.user ?? null,
     session,
     isLoading,
     isAuthenticated: session !== null,
+    mode: effectiveMode,
     client: effectiveClient,
     coordinatorId: coordinator.getId(),
     signInWithPassword,
     signUpWithPassword,
     signOut,
-  }), [session, isLoading, effectiveClient, coordinator, signInWithPassword, signUpWithPassword, signOut]);
+  }), [session, isLoading, effectiveMode, effectiveClient, coordinator, signInWithPassword, signUpWithPassword, signOut]);
+
+  // Expose mock auth controls on window in mock mode for test & browser verification
+  useEffect(() => {
+    if (typeof window !== 'undefined' && effectiveMode === 'mock') {
+      (window as any).__tws_auth__ = contextValue;
+    }
+  }, [contextValue, effectiveMode]);
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
 }

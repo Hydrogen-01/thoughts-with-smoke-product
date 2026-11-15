@@ -13,6 +13,7 @@ import { Button } from '../ui/button';
 import { ThemeToggle } from '../theme/theme-toggle';
 import { useNavigation, type AppView } from '../router/AppRouter';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+import { UserProfileMenu } from '../auth/UserProfileMenu';
 
 export interface SidebarProps {
   className?: string;
@@ -144,25 +145,14 @@ export function Sidebar({ className = '', onNewNote: _onNewNote }: SidebarProps)
 
       {/* Footer Profile & Theme Toggle */}
       <div className="p-3 laptop:p-4 border-t border-border/60 bg-muted/20 dark:bg-muted/10 space-y-3">
-        {/* Demo persona preview on desktop */}
-        <div className="hidden laptop:flex items-center justify-between" title="Demo Persona: Elena Rostova (Static preview)">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div
-              className="w-8 h-8 rounded-full bg-brand-charcoal text-white dark:bg-card border border-border flex items-center justify-center font-bold text-xs shrink-0"
-              aria-label="Demo Persona: Elena Rostova"
-            >
-              ER
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs font-semibold text-foreground truncate">Elena Rostova</span>
-              <span className="text-[10px] text-muted-foreground font-mono truncate">Demo Persona</span>
-            </div>
-          </div>
-          <ThemeToggle />
+        {/* Desktop / Laptop: Full User Profile Menu with Theme Toggle */}
+        <div className="hidden laptop:block">
+          <UserProfileMenu variant="full" />
         </div>
 
-        {/* Tablet footer: Centered theme toggle */}
-        <div className="laptop:hidden tablet:flex justify-center">
+        {/* Tablet footer: Compact avatar & Theme toggle */}
+        <div className="laptop:hidden tablet:flex flex-col items-center gap-2">
+          <UserProfileMenu variant="compact" />
           <ThemeToggle />
         </div>
       </div>

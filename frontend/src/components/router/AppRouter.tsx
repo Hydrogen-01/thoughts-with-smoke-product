@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useMemo, useCallback, type ReactNode } from 'react';
 
 export type AppView = 'notes' | 'pinned' | 'archive' | 'trash' | 'login' | 'register';
 
@@ -12,9 +12,67 @@ export interface NavigationContextValue extends RouteState {
   navigate: (view: AppView, noteId?: string | null) => void;
   openNote: (noteId: string) => void;
   closeNote: () => void;
+  returnTarget: string | null;
+  setReturnTarget: (target: string | null) => void;
+  consumeReturnTarget: () => string | null;
 }
 
 const NavigationContext = createContext<NavigationContextValue | null>(null);
+
+const ALLOWED_TOP_LEVEL_VIEWS = new Set(['notes', 'pinned', 'archive', 'trash']);
+const DEEP_LINK_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
+
+/**
+ * Sanitizes candidate return targets against an internal route allowlist.
+ * Rejects external protocols, malformed paths, and redirect loops.
+ */
+export function sanitizeReturnTarget(targetHash: string | null | undefined): string | null {
+  if (!targetHash || typeof targetHash !== 'string') return null;
+
+  // Strip leading '#' and optional leading '/'
+  const path = targetHash.replace(/^#\/?/, '').trim();
+  if (!path) return null;
+
+  // 1. Reject redirect loops to auth views
+  if (
+    path === 'login' ||
+    path === 'register' ||
+    path.startsWith('login/') ||
+    path.startsWith('register/')
+  ) {
+    return null;
+  }
+
+  // 2. Reject external URLs and protocol injection
+  if (path.includes('://') || path.startsWith('//') || path.startsWith('javascript:')) {
+    return null;
+  }
+
+  // 3. Match top-level views (with optional trailing slashes stripped)
+  const cleanView = path.replace(/\/+$/, '');
+  if (ALLOWED_TOP_LEVEL_VIEWS.has(cleanView)) {
+    return `#/${cleanView}`;
+  }
+
+  // 4. Match deep links: notes/:id
+  const segments = path.split('/');
+  if (segments[0] === 'notes') {
+    // Must have exactly two non-empty segments (rejects trailing slashes like notes/123/)
+    if (segments.length === 2 && segments[1].length > 0) {
+      try {
+        const decodedId = decodeURIComponent(segments[1]);
+        if (DEEP_LINK_ID_PATTERN.test(decodedId)) {
+          return `#/notes/${encodeURIComponent(decodedId)}`;
+        }
+      } catch {
+        return null; // Malformed percent encoding
+      }
+    }
+  }
+
+  // Reject all other unrecognized, malformed, or trailing-slash patterns
+  return null;
+}
 
 export function parseHash(hash: string): RouteState {
   // Strip leading '#' and optional leading '/'
@@ -92,6 +150,18 @@ export function NavigationProvider({ initialHash, children }: NavigationProvider
     return { view: 'notes', noteId: null, rawHash: '#/notes' };
   });
 
+  const [returnTarget, setReturnTargetState] = useState<string | null>(null);
+
+  const setReturnTarget = useCallback((target: string | null) => {
+    setReturnTargetState(sanitizeReturnTarget(target));
+  }, []);
+
+  const consumeReturnTarget = useCallback(() => {
+    const current = returnTarget;
+    setReturnTargetState(null);
+    return current;
+  }, [returnTarget]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -128,7 +198,10 @@ export function NavigationProvider({ initialHash, children }: NavigationProvider
     navigate,
     openNote,
     closeNote,
-  }), [routeState, navigate, openNote, closeNote]);
+    returnTarget,
+    setReturnTarget,
+    consumeReturnTarget,
+  }), [routeState, navigate, openNote, closeNote, returnTarget, setReturnTarget, consumeReturnTarget]);
 
   return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>;
 }

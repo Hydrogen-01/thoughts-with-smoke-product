@@ -10,8 +10,8 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { BrandLogo } from '../brand/BrandLogo';
 import { Button } from '../ui/button';
-import { ThemeToggle } from '../theme/theme-toggle';
 import { useNavigation, type AppView } from '../router/AppRouter';
+import { UserProfileMenu } from '../auth/UserProfileMenu';
 
 export interface MobileDrawerProps {
   isOpen: boolean;
@@ -118,21 +118,9 @@ export function MobileDrawer({ isOpen, onClose, onNewNote: _onNewNote, triggerRe
           })}
         </nav>
 
-        {/* Footer info (Demo Persona preview) */}
-        <div className="p-4 border-t border-border flex items-center justify-between bg-muted/20" title="Demo Persona: Elena Rostova (Static preview)">
-          <div className="flex items-center gap-2">
-            <div
-              className="w-8 h-8 rounded-full bg-brand-charcoal text-white dark:bg-card border border-border flex items-center justify-center font-bold text-xs"
-              aria-label="Demo Persona: Elena Rostova"
-            >
-              ER
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs font-semibold text-foreground">Elena Rostova</span>
-              <span className="text-[10px] text-muted-foreground font-mono">Demo Persona</span>
-            </div>
-          </div>
-          <ThemeToggle />
+        {/* Footer info (Dynamic User Profile Menu) */}
+        <div className="p-4 border-t border-border bg-muted/20">
+          <UserProfileMenu variant="drawer" />
         </div>
       </DialogContent>
     </Dialog>
