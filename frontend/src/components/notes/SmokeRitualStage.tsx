@@ -1,52 +1,60 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  Flame,
   Check,
   Loader2,
   AlertCircle,
   CircleDot,
-  Sparkles,
-  RotateCw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CigaretteBurnBar } from './CigaretteBurnBar';
+import { SmokeRitualShowcase, type RitualPhase } from './SmokeRitualShowcase';
 import { getErrorMessage, type AutosaveStatus } from './utils';
 import type { Category, NoteWithRelations } from '@/lib/api/types';
 import type { UpdateNoteRequest } from '@/lib/api/dto';
 
 export interface ActiveRitualBannerProps {
   note: NoteWithRelations | null;
+  phase: RitualPhase;
   categories: Category[];
+  savedNotes: NoteWithRelations[];
+  totalSavedCount: number;
   freshLeft: number;
   packCapacity: number;
-  isAshing: boolean;
   autosaveDebounceMs?: number;
   onPullNew: () => void;
   onRefillPack: () => void;
+  onOpenNote: (note: NoteWithRelations) => void;
+  onBrowseAshtray: () => void;
   onUpdateNote: (noteId: string, payload: UpdateNoteRequest) => Promise<NoteWithRelations | null>;
   onFinishAndAsh: () => void;
   onBurnChange?: (percent: number) => void;
 }
 
 /**
- * Refined, ultra-clean Hero Banner inspired directly by the reference bento dashboard:
- * - Idle state: sleek editorial "Gold Flake Reserve" banner inviting you to pull a fresh cigarette.
- * - Lit state: live horizontal ribbed cigarette that visibly SHRINKS as you type words,
- *   with glowing ember, curling smoke, real autosave, and Finish & Ash -> ashtray animation!
+ * Full Single-Screen Smoke Ritual Stage:
+ * - idle / pulling / lighting / ashing: displays the unified Gold Flake Reserve
+ *   Cigarette Box AND Crystal Ashtray side-by-side with full animations.
+ * - lit: displays the active writing composer with a live shrinking horizontal
+ *   ribbed cigarette, glowing ember, curling smoke, real autosave, and Finish & Ash.
  */
 export function ActiveRitualBanner({
   note,
+  phase,
   categories,
+  savedNotes,
+  totalSavedCount,
   freshLeft,
   packCapacity,
-  isAshing,
   autosaveDebounceMs = 450,
   onPullNew,
   onRefillPack,
+  onOpenNote,
+  onBrowseAshtray,
   onUpdateNote,
   onFinishAndAsh,
   onBurnChange,
 }: ActiveRitualBannerProps) {
+  const isAshing = phase === 'ashing';
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -149,85 +157,20 @@ export function ActiveRitualBanner({
     onFinishAndAsh();
   };
 
-  // Resting Hero Card — clean, atmospheric, zero cartoonish clutter
-  if (!note) {
+  // Single-Screen Pack + Ashtray + Pull / Lighter / Ash Choreography
+  if (!note || phase !== 'lit') {
     return (
-      <section
-        data-testid="ritual-hero-banner"
-        className="relative overflow-hidden rounded-3xl border border-brand-gold/20 bg-card/85 backdrop-blur-xl p-6 sm:p-7 shadow-[0_24px_56px_-26px_rgba(0,0,0,0.65)] min-h-[250px] flex flex-col justify-between"
-      >
-        {/* Dramatic warm Gold Flake sunset-ember atmospheric backdrop (light/dark calibrated) */}
-        <div
-          className="pointer-events-none absolute inset-0 dark:hidden"
-          style={{
-            background:
-              'radial-gradient(ellipse 68% 85% at 90% 35%, rgba(216, 145, 36, 0.24), rgba(166, 36, 34, 0.08) 50%, transparent 76%)',
-          }}
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 hidden dark:block"
-          style={{
-            background:
-              'radial-gradient(ellipse 68% 85% at 88% 38%, rgba(224, 155, 56, 0.34), rgba(166, 36, 34, 0.16) 46%, transparent 74%), linear-gradient(115deg, rgba(24, 16, 12, 0.45) 0%, transparent 65%)',
-          }}
-          aria-hidden="true"
-        />
-
-        {/* Delicate rising smoke plume right side */}
-        <div
-          className="pointer-events-none absolute right-14 bottom-0 w-44 h-64 rounded-full bg-gradient-to-t from-brand-gold-light/20 via-white/10 to-transparent blur-3xl animate-smoke-rise"
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold crimson-ribbon text-brand-ivory shadow-sm">
-            <Sparkles className="w-3 h-3 text-brand-gold-light" />
-            <span>Gold Reserve</span>
-          </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono bg-brand-gold/15 border border-brand-gold/35 text-brand-gold-deep dark:bg-background/55 dark:border-brand-gold/25 dark:text-brand-gold-light font-semibold">
-            {freshLeft}/{packCapacity} fresh in pack
-          </span>
-        </div>
-
-        <div className="relative z-10 my-4 max-w-lg space-y-2">
-          <h2 className="font-serif font-bold text-3xl sm:text-4xl tracking-wide text-foreground leading-[1.08]">
-            New thoughts, <span className="italic text-brand-gold-deep dark:text-brand-gold">new cigarette.</span>
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Old thoughts rest as smoked butts in the ashtray. Draw a fresh cigarette to begin writing — watch it burn shorter as your words take shape.
-          </p>
-        </div>
-
-        {/* Resting realistic horizontal cigarette visual + primary CTA */}
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-4">
-          {freshLeft > 0 ? (
-            <Button
-              type="button"
-              onClick={onPullNew}
-              data-testid="pull-and-light-button"
-              className="h-10 px-5 rounded-xl gold-foil-surface hover:brightness-105 text-[#241607] border border-brand-gold-light/50 font-bold text-xs gap-2 shrink-0 shadow-md"
-            >
-              <Flame className="w-4 h-4 text-brand-crimson fill-brand-crimson/70" />
-              <span>Pull &amp; Light</span>
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              onClick={onRefillPack}
-              data-testid="refill-pack-button"
-              className="h-10 px-5 rounded-xl gold-foil-surface hover:brightness-105 text-[#241607] border border-brand-gold-light/50 font-bold text-xs gap-2 shrink-0 shadow-md"
-            >
-              <RotateCw className="w-4 h-4" />
-              <span>Open Fresh Pack</span>
-            </Button>
-          )}
-
-          <div className="flex-1 max-w-md pt-1">
-            <CigaretteBurnBar burnPercent={0} isLit={false} compact={false} />
-          </div>
-        </div>
-      </section>
+      <SmokeRitualShowcase
+        phase={phase}
+        freshLeft={freshLeft}
+        packCapacity={packCapacity}
+        savedNotes={savedNotes}
+        totalSavedCount={totalSavedCount}
+        onPullNew={onPullNew}
+        onRefillPack={onRefillPack}
+        onOpenNote={onOpenNote}
+        onBrowseAshtray={onBrowseAshtray}
+      />
     );
   }
 

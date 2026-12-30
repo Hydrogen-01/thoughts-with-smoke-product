@@ -27,12 +27,36 @@ import { NoteEditorDialog } from './NoteEditorDialog';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { ManageCategoriesDialog, ManageTagsDialog } from './OrganizationDialogs';
 import { ActiveRitualBanner } from './SmokeRitualStage';
+import type { RitualPhase } from './SmokeRitualShowcase';
 import { PackStatsRing } from './PackStatsRing';
 import { AshtrayRail } from './AshtrayRail';
 import { CigaretteBurnBar } from './CigaretteBurnBar';
 import { formatRelativeTime } from './utils';
 
 const PACK_CAPACITY = 6;
+const PACK_STORAGE_PREFIX = 'thoughts-with-smoke:pack-state:v1:';
+
+function readStoredSmokedCount(userId: string | undefined): number {
+  if (typeof window === 'undefined' || !userId) return 0;
+  try {
+    const raw = window.localStorage.getItem(`${PACK_STORAGE_PREFIX}${userId}`);
+    if (!raw) return 0;
+    const parsed = Number.parseInt(raw, 10);
+    if (!Number.isFinite(parsed) || parsed < 0) return 0;
+    return Math.min(PACK_CAPACITY, parsed);
+  } catch {
+    return 0;
+  }
+}
+
+function writeStoredSmokedCount(userId: string | undefined, count: number): void {
+  if (typeof window === 'undefined' || !userId) return;
+  try {
+    window.localStorage.setItem(`${PACK_STORAGE_PREFIX}${userId}`, String(count));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 function getGreeting(): string {
   const hr = new Date().getHours();
@@ -64,13 +88,27 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
 
   // Pack & Ashtray ritual state (smoked cigarettes never return to the box)
   const [litNote, setLitNote] = useState<NoteWithRelations | null>(null);
-  const [isAshing, setIsAshing] = useState(false);
-  const [smokedCount, setSmokedCount] = useState(0);
+  const [ritualPhase, setRitualPhase] = useState<RitualPhase>('idle');
+  const [smokedCount, setSmokedCount] = useState(() => readStoredSmokedCount(user?.id));
   const [activeBurnPercent, setActiveBurnPercent] = useState(0);
+  const pullTimerRef = useRef<number | null>(null);
+  const lightTimerRef = useRef<number | null>(null);
   const ashTimerRef = useRef<number | null>(null);
+
+  const isAshing = ritualPhase === 'ashing';
+
+  useEffect(() => {
+    setSmokedCount(readStoredSmokedCount(user?.id));
+  }, [user?.id]);
+
+  useEffect(() => {
+    writeStoredSmokedCount(user?.id, smokedCount);
+  }, [user?.id, smokedCount]);
 
   useEffect(() => {
     return () => {
+      if (pullTimerRef.current !== null) window.clearTimeout(pullTimerRef.current);
+      if (lightTimerRef.current !== null) window.clearTimeout(lightTimerRef.current);
       if (ashTimerRef.current !== null) window.clearTimeout(ashTimerRef.current);
     };
   }, []);
@@ -143,42 +181,62 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
     [workspace, selectedCategoryId, selectedTagId, handleOpenNote]
   );
 
-  const handlePullAndLight = useCallback(async () => {
-    if (litNote || isAshing) return;
+  const handlePullAndLight = useCallback(() => {
+    if (ritualPhase !== 'idle') return;
     if (freshLeft <= 0) {
       setSmokedCount(0);
     }
-    try {
-      const created = await workspace.createNote({
-        title: 'Untitled Thought',
-        content: '',
-        note_type: 'text',
-        category_id: selectedCategoryId,
-        tag_ids: selectedTagId ? [selectedTagId] : undefined,
-      });
-      if (created) {
-        setLitNote(created);
-        setActiveBurnPercent(12);
-        if (view !== 'notes') navigate('notes');
-      }
-    } catch {
-      // Error surfaced via workspace.actionError banner
-    }
-  }, [litNote, isAshing, freshLeft, workspace, selectedCategoryId, selectedTagId, view, navigate]);
+    if (view !== 'notes') navigate('notes');
+
+    // Step 1: pull a fresh cigarette up out of the pack
+    setRitualPhase('pulling');
+    if (pullTimerRef.current !== null) window.clearTimeout(pullTimerRef.current);
+    if (lightTimerRef.current !== null) window.clearTimeout(lightTimerRef.current);
+
+    pullTimerRef.current = window.setTimeout(() => {
+      // Step 2: brass flip lighter sweeps in, sparks, ignites the flame
+      setRitualPhase('lighting');
+
+      lightTimerRef.current = window.setTimeout(() => {
+        void (async () => {
+          try {
+            const created = await workspace.createNote({
+              title: 'Untitled Thought',
+              content: '',
+              note_type: 'text',
+              category_id: selectedCategoryId,
+              tag_ids: selectedTagId ? [selectedTagId] : undefined,
+            });
+            if (created) {
+              setLitNote(created);
+              setActiveBurnPercent(12);
+              setRitualPhase('lit');
+            } else {
+              setRitualPhase('idle');
+            }
+          } catch {
+            // Error surfaced via workspace.actionError banner
+            setRitualPhase('idle');
+          }
+        })();
+      }, 950);
+    }, 620);
+  }, [ritualPhase, freshLeft, workspace, selectedCategoryId, selectedTagId, view, navigate]);
 
   const handleFinishAndAsh = useCallback(() => {
-    if (!litNote || isAshing) return;
-    setIsAshing(true);
+    if (!litNote || ritualPhase !== 'lit') return;
+    // Step 3: stub flies into the ashtray with ash puff & fading ember
+    setRitualPhase('ashing');
     setActiveBurnPercent(100);
+    setSmokedCount((c) => Math.min(PACK_CAPACITY, c + 1));
+    setLitNote(null);
+
     if (ashTimerRef.current !== null) window.clearTimeout(ashTimerRef.current);
     ashTimerRef.current = window.setTimeout(() => {
-      // Cigarette is permanently moved to the ashtray (fresh count decrements, never returns to box)
-      setSmokedCount((c) => Math.min(PACK_CAPACITY, c + 1));
-      setLitNote(null);
-      setIsAshing(false);
+      setRitualPhase('idle');
       setActiveBurnPercent(0);
-    }, 900);
-  }, [litNote, isAshing]);
+    }, 950);
+  }, [litNote, ritualPhase]);
 
   const handleQuickCreate = useCallback(
     async (payload: { title: string; content: string; note_type: NoteType }) => {
@@ -368,68 +426,28 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
             </div>
           )}
 
-          {/* Reference-Inspired Luxury Bento Top Section */}
+          {/* Full-Width Single-Screen Cigarette Box + Ashtray Ritual Stage */}
           {view === 'notes' && !hasActiveFilters && (
-            <div className="grid grid-cols-1 laptop:grid-cols-[1fr_290px] gap-5">
-              {/* Top-Left: Featured Hero / Lit Cigarette Composer */}
-              <ActiveRitualBanner
-                note={litNote}
-                categories={workspace.categories}
-                freshLeft={freshLeft}
-                packCapacity={PACK_CAPACITY}
-                isAshing={isAshing}
-                autosaveDebounceMs={autosaveDebounceMs}
-                onPullNew={() => void handlePullAndLight()}
-                onRefillPack={() => setSmokedCount(0)}
-                onUpdateNote={workspace.updateNote}
-                onFinishAndAsh={handleFinishAndAsh}
-                onBurnChange={setActiveBurnPercent}
-              />
-
-              {/* Top-Right: Stacked Recent Ashtray Rows (matching reference top-right stack) */}
-              <div className="flex flex-col gap-3">
-                {recentQuickList.length === 0 ? (
-                  <div className="flex-1 rounded-3xl border border-dashed border-brand-gold/25 bg-card/55 backdrop-blur-xl p-5 flex flex-col items-center justify-center text-center gap-2">
-                    <CircleDot className="w-5 h-5 text-brand-gold-deep dark:text-brand-gold" />
-                    <p className="text-xs text-muted-foreground">
-                      Your smoked butts (saved notes) will rest here.
-                    </p>
-                  </div>
-                ) : (
-                  recentQuickList.map((note) => (
-                    <button
-                      key={note.id}
-                      type="button"
-                      onClick={() => handleOpenNote(note)}
-                      className="bento-card group w-full text-left flex items-center gap-3.5 p-3.5 rounded-2xl border border-brand-gold/25 hover:border-brand-gold/55 bg-card/85 backdrop-blur-xl shadow-sm"
-                    >
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-brand-gold/30 bg-background/80 flex items-center justify-center">
-                        <span className="absolute top-0 inset-x-0 h-2.5 cork-tip-band" aria-hidden="true" />
-                        {note.is_pinned ? (
-                          <Pin className="w-4 h-4 mt-1.5 text-brand-crimson fill-brand-crimson/70" />
-                        ) : (
-                          <CircleDot className="w-4 h-4 mt-1.5 text-brand-gold-deep dark:text-brand-gold" />
-                        )}
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-foreground truncate group-hover:text-brand-gold-deep dark:group-hover:text-brand-gold transition-colors">
-                          {note.title || 'Untitled Note'}
-                        </p>
-                        <p className="text-[11px] font-mono text-muted-foreground truncate mt-0.5">
-                          {note.category?.name ?? 'Saved in ash'} · {formatRelativeTime(note.updated_at)}
-                        </p>
-                      </div>
-
-                      <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-brand-gold-deep dark:group-hover:text-brand-gold group-hover:translate-x-0.5 transition-all shrink-0" />
-                    </button>
-                  ))
-                )}
-              </div>
-            </div>
+            <ActiveRitualBanner
+              note={litNote}
+              phase={ritualPhase}
+              categories={workspace.categories}
+              savedNotes={workspace.notes}
+              totalSavedCount={workspace.totalCount}
+              freshLeft={freshLeft}
+              packCapacity={PACK_CAPACITY}
+              autosaveDebounceMs={autosaveDebounceMs}
+              onPullNew={handlePullAndLight}
+              onRefillPack={() => setSmokedCount(0)}
+              onOpenNote={handleOpenNote}
+              onBrowseAshtray={scrollToLibrary}
+              onUpdateNote={workspace.updateNote}
+              onFinishAndAsh={handleFinishAndAsh}
+              onBurnChange={setActiveBurnPercent}
+            />
           )}
 
-          {/* Middle Bento Row: Quick Capture + Now Burning Strip (Left) & Stats Ring (Right) */}
+          {/* Reference-Inspired Bento Row: Quick Capture + Now Burning + Recent Smoked Stack (Left) & Stats Ring (Right) */}
           {view === 'notes' && !hasActiveFilters && (
             <div className="grid grid-cols-1 laptop:grid-cols-[1fr_290px] gap-5 items-stretch">
               <div className="flex flex-col justify-between gap-4">
@@ -437,6 +455,40 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
                   onCreate={handleQuickCreate}
                   onOpenFullEditor={(type) => void handleCreateAndOpen(type)}
                 />
+
+                {/* Recent Smoked Butts Quick Stack */}
+                {recentQuickList.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {recentQuickList.map((note) => (
+                      <button
+                        key={note.id}
+                        type="button"
+                        onClick={() => handleOpenNote(note)}
+                        className="bento-card group w-full text-left flex items-center gap-3 p-3 rounded-2xl border border-brand-gold/25 hover:border-brand-gold/55 bg-card/85 backdrop-blur-xl shadow-sm"
+                      >
+                        <div className="relative w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-brand-gold/30 bg-background/80 flex items-center justify-center">
+                          <span className="absolute top-0 inset-x-0 h-2 cork-tip-band" aria-hidden="true" />
+                          {note.is_pinned ? (
+                            <Pin className="w-3.5 h-3.5 mt-1 text-brand-crimson fill-brand-crimson/70" />
+                          ) : (
+                            <CircleDot className="w-3.5 h-3.5 mt-1 text-brand-gold-deep dark:text-brand-gold" />
+                          )}
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-foreground truncate group-hover:text-brand-gold-deep dark:group-hover:text-brand-gold transition-colors">
+                            {note.title || 'Untitled Note'}
+                          </p>
+                          <p className="text-[10px] font-mono text-muted-foreground truncate mt-0.5">
+                            {formatRelativeTime(note.updated_at)}
+                          </p>
+                        </div>
+
+                        <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-brand-gold-deep dark:group-hover:text-brand-gold group-hover:translate-x-0.5 transition-all shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 {/* Bottom-Left "Now Burning" Strip (mirroring reference Last Downloads bar) */}
                 <div className="rounded-2xl border border-brand-gold/18 bg-card/80 backdrop-blur-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4">
@@ -477,7 +529,7 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
                 packCapacity={PACK_CAPACITY}
                 pinnedCount={pinnedNotes.length}
                 activeBurnPercent={activeBurnPercent}
-                onPullNew={() => void handlePullAndLight()}
+                onPullNew={handlePullAndLight}
                 onViewAshtray={scrollToLibrary}
               />
             </div>
