@@ -10,6 +10,8 @@
  * - playAshStub(): soft ember press-out sizzle + subtle glass ashtray tap
  */
 
+import { detectiveBgm } from './detective-bgm-engine';
+
 const SOUND_STORAGE_KEY = 'thoughts-with-smoke:sound-enabled:v1';
 
 class SmokeSoundEngine {
@@ -97,6 +99,8 @@ class SmokeSoundEngine {
 
   /** Soft foil/cardboard lid open & rolled paper cigarette slide */
   playPackSlide(): void {
+    if (!this.enabled) return;
+    detectiveBgm.duck(560, 0.36);
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
 
@@ -137,6 +141,8 @@ class SmokeSoundEngine {
 
   /** Realistic antique brass flip lighter clink -> flint spark -> fire whoosh -> tobacco crackle */
   playLighterSparkAndFlame(): void {
+    if (!this.enabled) return;
+    detectiveBgm.duck(1250, 0.22);
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
 
@@ -219,6 +225,10 @@ class SmokeSoundEngine {
     if (perfNow - this.lastScratchMs < 48) return;
     this.lastScratchMs = perfNow;
 
+    if (!this.enabled) return;
+    // Gently dip detective BGM while graphite scratches across paper
+    detectiveBgm.duck(280, 0.52);
+
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
 
@@ -261,6 +271,8 @@ class SmokeSoundEngine {
 
   /** Soft ember stub-out hiss & subtle glass ashtray tap */
   playAshStub(): void {
+    if (!this.enabled) return;
+    detectiveBgm.duck(700, 0.3);
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
 

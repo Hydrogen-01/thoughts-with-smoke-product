@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Flame, Pin, Loader2, CircleDot, RotateCw } from 
 import { SmokeBackground } from '@/components/brand/SmokeBackground';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { ThemeToggle } from '@/components/theme/theme-toggle';
+import { BgmToggle } from '@/components/brand/BgmToggle';
 import { SoundToggle } from '@/components/brand/SoundToggle';
 import { UserProfileMenu } from '@/components/auth/UserProfileMenu';
 import { Button } from '@/components/ui/button';
@@ -98,6 +99,7 @@ export function RitualGatewayPage({
         </button>
 
         <div className="flex items-center gap-1.5">
+          <BgmToggle />
           <SoundToggle />
           <ThemeToggle />
           <UserProfileMenu variant="compact" />
