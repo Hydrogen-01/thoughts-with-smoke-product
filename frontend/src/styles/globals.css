@@ -603,26 +603,54 @@
       inset 0 0 28px rgba(0, 0, 0, 0.42);
   }
 
-  /* ---- Vintage Book / Manuscript Page (inspired by uploaded PREFACE page) ---- */
+  /* ---- Vintage Book / Torn Rat-Chewed Manuscript Page ("old is gold") ---- */
   .manuscript-parchment {
-    background-color: #eedfc2;
+    background-color: #ead8b5;
     background-image:
-      /* Soft aged diagonal fold crease */
-      linear-gradient(142deg, transparent 48.2%, rgba(92, 62, 28, 0.09) 49.4%, rgba(255, 248, 232, 0.24) 50.2%, transparent 51.4%),
-      /* Organic sepia foxing spots */
-      radial-gradient(circle at 14% 22%, rgba(128, 86, 42, 0.24) 0px, transparent 5px),
-      radial-gradient(circle at 86% 18%, rgba(112, 72, 34, 0.22) 0px, transparent 6px),
-      radial-gradient(circle at 78% 72%, rgba(120, 78, 36, 0.2) 0px, transparent 7px),
-      radial-gradient(circle at 22% 84%, rgba(110, 70, 32, 0.24) 0px, transparent 8px),
-      radial-gradient(circle at 66% 36%, rgba(128, 86, 42, 0.12) 0px, transparent 4px),
-      radial-gradient(circle at 38% 62%, rgba(120, 76, 36, 0.14) 0px, transparent 5px),
-      /* Warm sunlit center fading into aged brown borders */
-      radial-gradient(ellipse 72% 70% at 48% 46%, #f8f0df 0%, #efe1c4 56%, #d8bd93 88%, #b99564 100%);
+      /* Paper fiber organic fractal noise */
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='pf'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.28 0 0 0 0 0.12 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23pf)'/%3E%3C/svg%3E"),
+      /* Aged diagonal fold crease */
+      linear-gradient(142deg, transparent 48.2%, rgba(86, 54, 22, 0.14) 49.4%, rgba(255, 248, 232, 0.28) 50.2%, transparent 51.4%),
+      /* Soft sepia tea/coffee watercolor stains */
+      radial-gradient(ellipse 140px 100px at 84% 22%, rgba(122, 74, 28, 0.22), transparent 72%),
+      radial-gradient(ellipse 180px 110px at 16% 80%, rgba(108, 62, 22, 0.24), transparent 74%),
+      /* Organic foxing specks */
+      radial-gradient(circle at 12% 22%, rgba(112, 70, 30, 0.34) 0px, transparent 5px),
+      radial-gradient(circle at 88% 16%, rgba(102, 62, 24, 0.3) 0px, transparent 6px),
+      radial-gradient(circle at 76% 74%, rgba(118, 72, 30, 0.28) 0px, transparent 7px),
+      radial-gradient(circle at 22% 86%, rgba(98, 58, 22, 0.34) 0px, transparent 8px),
+      radial-gradient(circle at 64% 38%, rgba(118, 74, 32, 0.2) 0px, transparent 4px),
+      radial-gradient(circle at 38% 60%, rgba(112, 68, 28, 0.22) 0px, transparent 5px),
+      /* Sunlit yellowed center fading into deeply scorched brown edges */
+      radial-gradient(ellipse 72% 70% at 48% 46%, #f8efdb 0%, #edddba 54%, #d1b280 84%, #a87f4d 100%);
+    /* Authentic torn & rat-nibbled irregular deckle parchment edges */
+    clip-path: polygon(
+      0.8% 1.2%, 6% 0.2%, 11% 0.9%, 17% 0.1%, 24% 0.7%, 31% 0.2%, 40% 0.8%, 49% 0.1%,
+      58% 0.9%, 66% 0.2%, 74% 1.0%, 82% 0.3%, 88% 1.4%, 92% 0.6%,
+      /* Rat-chewed bite out of top-right corner */
+      94.5% 2.6%, 96.2% 1.6%, 97.6% 4.2%, 96.4% 6.0%, 98.8% 7.4%, 99.6% 12%,
+      99.1% 19%, 99.8% 26%, 98.9% 34%, 99.7% 43%, 98.6% 52%, 99.6% 61%,
+      /* Small side nibble on right margin */
+      98.4% 67%, 96.8% 69.5%, 98.6% 72%, 99.7% 79%, 99.1% 88%, 97.8% 95%,
+      /* Torn notched bottom-right corner */
+      94.5% 98.8%, 89% 99.6%, 82% 98.7%, 75% 99.8%, 67% 98.9%, 58% 99.6%,
+      49% 98.6%, 41% 99.7%, 33% 98.8%, 25% 99.8%, 18% 98.7%, 11% 99.5%,
+      /* Rat-chewed bite near bottom-left */
+      6.5% 98.2%, 4.2% 99.2%, 2.4% 96.2%, 3.6% 94.2%, 0.6% 92%,
+      1.2% 83%, 0.2% 74%, 1.1% 65%, 0.3% 56%, 1.4% 48%, 0.4% 39%,
+      /* Side nibble along left edge */
+      2.1% 33.5%, 0.9% 30.8%, 0.3% 24%, 1.2% 15%, 0.2% 7%
+    );
     box-shadow:
-      inset 0 0 42px rgba(108, 68, 28, 0.42),
-      inset 0 0 12px rgba(72, 42, 14, 0.34),
-      0 26px 56px -18px rgba(0, 0, 0, 0.72),
-      0 6px 16px -6px rgba(0, 0, 0, 0.45);
+      inset 0 0 46px rgba(96, 56, 20, 0.5),
+      inset 0 0 14px rgba(62, 34, 10, 0.42);
+  }
+
+  .manuscript-shadow-wrap {
+    filter:
+      drop-shadow(0 28px 46px rgba(0, 0, 0, 0.72))
+      drop-shadow(0 6px 14px rgba(0, 0, 0, 0.48))
+      drop-shadow(0 0 2px rgba(92, 52, 16, 0.65));
   }
 
   .font-manuscript {

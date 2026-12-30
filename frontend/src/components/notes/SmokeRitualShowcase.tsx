@@ -329,13 +329,13 @@ export function BrassLighterIgnitionOverlay({ className = '' }: { className?: st
           </div>
         </div>
 
-        {/* Sweeping Brushed Brass Flip Lighter */}
+        {/* Sweeping Brushed Brass Flip Lighter (scaled larger, still smaller than cigarette) */}
         <div
-          className="relative -ml-3 mt-16 animate-lighter-sweep"
+          className="relative -ml-4 mt-20 animate-lighter-sweep"
           aria-hidden="true"
         >
           {/* Multi-layered flickering flame */}
-          <div className="absolute -top-[58px] left-[22px] w-10 h-16 animate-flame-flicker origin-bottom pointer-events-none">
+          <div className="absolute -top-[74px] left-[29px] w-12 h-20 animate-flame-flicker origin-bottom pointer-events-none">
             <div
               className="absolute inset-0 rounded-full blur-[2px]"
               style={{
@@ -345,7 +345,7 @@ export function BrassLighterIgnitionOverlay({ className = '' }: { className?: st
               }}
             />
             <div
-              className="absolute bottom-1 left-1/2 -translate-x-1/2 w-3.5 h-6"
+              className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-8"
               style={{
                 borderRadius: '50% 50% 45% 45% / 70% 70% 30% 30%',
                 background: 'linear-gradient(180deg, #fffdf0 0%, #60a5fa 85%)',
@@ -355,33 +355,33 @@ export function BrassLighterIgnitionOverlay({ className = '' }: { className?: st
 
           {/* Flint Sparks */}
           <span
-            className="absolute -top-6 left-4 w-1.5 h-1.5 rounded-full bg-[#fff1a8] shadow-[0_0_8px_#ff9d00] animate-spark"
-            style={{ '--sx': '-26px', '--sy': '-32px' } as CSSProperties}
+            className="absolute -top-7 left-5 w-2 h-2 rounded-full bg-[#fff1a8] shadow-[0_0_8px_#ff9d00] animate-spark"
+            style={{ '--sx': '-30px', '--sy': '-36px' } as CSSProperties}
           />
           <span
-            className="absolute -top-5 left-6 w-1 h-1 rounded-full bg-[#ffd166] shadow-[0_0_6px_#ff6b00] animate-spark"
-            style={{ '--sx': '18px', '--sy': '-38px', animationDelay: '60ms' } as CSSProperties}
+            className="absolute -top-6 left-8 w-1.5 h-1.5 rounded-full bg-[#ffd166] shadow-[0_0_6px_#ff6b00] animate-spark"
+            style={{ '--sx': '22px', '--sy': '-42px', animationDelay: '60ms' } as CSSProperties}
           />
           <span
-            className="absolute -top-4 left-5 w-1 h-1 rounded-full bg-[#ffffff] shadow-[0_0_8px_#ffb703] animate-spark"
-            style={{ '--sx': '-10px', '--sy': '-42px', animationDelay: '110ms' } as CSSProperties}
+            className="absolute -top-5 left-7 w-1.5 h-1.5 rounded-full bg-[#ffffff] shadow-[0_0_8px_#ffb703] animate-spark"
+            style={{ '--sx': '-12px', '--sy': '-46px', animationDelay: '110ms' } as CSSProperties}
           />
 
           {/* Hinged open brass cap */}
           <div
-            className="absolute -top-[28px] -left-[30px] w-7 h-9 rounded-t-md brass-lighter-body origin-bottom-right -rotate-[72deg] border border-[#f5dfa4]/45"
+            className="absolute -top-[36px] -left-[40px] w-9 h-12 rounded-t-md brass-lighter-body origin-bottom-right -rotate-[72deg] border border-[#f5dfa4]/45"
           />
 
           {/* Steel chimney wind guard */}
-          <div className="relative mx-auto w-7 h-6 rounded-t-sm bg-gradient-to-r from-[#575450] via-[#d2cdc5] to-[#4b4844] border border-white/25 flex items-center justify-around px-1">
-            <span className="w-1 h-2.5 rounded-full bg-black/65" />
-            <span className="w-1 h-2.5 rounded-full bg-black/65" />
-            <span className="w-1 h-2.5 rounded-full bg-black/65" />
+          <div className="relative mx-auto w-9 h-7 rounded-t-sm bg-gradient-to-r from-[#575450] via-[#d2cdc5] to-[#4b4844] border border-white/25 flex items-center justify-around px-1.5">
+            <span className="w-1 h-3 rounded-full bg-black/65" />
+            <span className="w-1 h-3 rounded-full bg-black/65" />
+            <span className="w-1 h-3 rounded-full bg-black/65" />
           </div>
 
           {/* Brass body casing */}
-          <div className="w-12 h-14 rounded-b-lg brass-lighter-body border border-[#f5dfa4]/45 flex items-center justify-center">
-            <span className="w-6 h-[1.5px] bg-[#3b2508]/35 rounded-full" />
+          <div className="w-16 h-[76px] rounded-b-lg brass-lighter-body border border-[#f5dfa4]/45 flex items-center justify-center">
+            <span className="w-8 h-[1.5px] bg-[#3b2508]/35 rounded-full" />
           </div>
         </div>
       </div>

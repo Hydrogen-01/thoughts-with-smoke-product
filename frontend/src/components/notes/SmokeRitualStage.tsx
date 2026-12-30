@@ -303,16 +303,17 @@ export function ActiveRitualBanner({
 
       {/* Desk Composition: Antique Manuscript Page + Foreground First-Person Hand Holding Lit Cigarette */}
       <div className="relative flex items-end justify-center pt-1 pb-2">
-        {/* Authentic Antique Book / Manuscript Page (inspired by uploaded PREFACE image) */}
-        <article className="relative z-10 w-full max-w-[660px] manuscript-parchment rounded-[4px] sm:rounded-[6px] px-7 sm:px-14 pt-9 sm:pt-12 pb-8 sm:pb-10 text-[#2b1e12] border border-[#8e6638]/50">
-          {/* Subtle top & bottom vintage hairline ornaments */}
+        {/* Authentic Torn & Rat-Chewed Antique Book / Manuscript Page ("old is gold") */}
+        <div className="relative z-10 w-full max-w-[660px] manuscript-shadow-wrap">
+        <article className="relative w-full manuscript-parchment px-8 sm:px-14 pt-10 sm:pt-12 pb-9 sm:pb-11 text-[#2b1e12]">
+          {/* Subtle top vintage hairline ornament */}
           <div className="pointer-events-none flex items-center justify-center gap-3 mb-3 opacity-55" aria-hidden="true">
             <span className="h-px w-10 bg-[#4e3419]" />
             <span className="w-1 h-1 rounded-full bg-[#4e3419]" />
             <span className="h-px w-10 bg-[#4e3419]" />
           </div>
 
-          {/* Centered Wide-Tracked Antique Header Title (like P R E F A C E .) */}
+          {/* Centered Wide-Tracked Antique Title Header */}
           <input
             type="text"
             value={title}
@@ -329,11 +330,11 @@ export function ActiveRitualBanner({
               scheduleSave(e.target.value, content);
               triggerSmokeDrag();
             }}
-            placeholder="P R E F A C E ."
+            placeholder="T I T L E"
             aria-label="Lit note title"
             data-testid="lit-note-title-input"
             autoFocus
-            className="w-full text-center bg-transparent font-manuscript font-semibold text-2xl sm:text-[28px] uppercase tracking-[0.26em] text-[#281a0e] placeholder:text-[#6f5232]/45 caret-[#8b211d] focus:outline-hidden mb-5"
+            className="w-full text-center bg-transparent font-manuscript font-semibold text-2xl sm:text-[28px] uppercase tracking-[0.26em] text-[#281a0e] placeholder:text-[#6f5232]/50 caret-[#8b211d] focus:outline-hidden mb-5"
           />
 
           {/* Compact Burn Gauge Strip tucked subtly along the page margin */}
@@ -366,13 +367,13 @@ export function ActiveRitualBanner({
               triggerSmokeDrag();
             }}
             rows={7}
-            placeholder="Begin writing here in ink… the smoke curls upward, and the cigarette grows shorter with every thought that takes shape on this page."
+            placeholder="Don't Let your Cigarette Burn into Ashes... Build your Thoughts from those ashes"
             aria-label="Lit note content"
             data-testid="lit-note-content-input"
-            className="w-full min-h-[200px] bg-transparent font-manuscript text-[18px] sm:text-[19px] leading-[1.72] tracking-[0.01em] text-[#2a1d11] placeholder:italic placeholder:text-[#6c4f31]/55 caret-[#8b211d] resize-y focus:outline-hidden pr-0 laptop:pr-14"
+            className="w-full min-h-[200px] bg-transparent font-manuscript text-[18px] sm:text-[19px] leading-[1.72] tracking-[0.01em] text-[#2a1d11] placeholder:italic placeholder:text-[#5c4024]/65 caret-[#8b211d] resize-y focus:outline-hidden pr-0 laptop:pr-16"
           />
 
-          {/* Page Folio Footer (just like the bottom catchword "a 3 / As" in vintage books!) */}
+          {/* Page Folio Footer */}
           <div className="mt-5 pt-3 border-t border-[#6e4b26]/25 flex flex-wrap items-center justify-between gap-2 text-xs font-manuscript italic text-[#543b22]">
             <div>
               {autosaveStatus === 'saving' && (
@@ -402,6 +403,7 @@ export function ActiveRitualBanner({
             </span>
           </div>
         </article>
+        </div>
 
         {/* Foreground First-Person Hand Holding Lit Cigarette (angled bottom-right) */}
         <div className="hidden md:block absolute -right-4 sm:-right-6 -bottom-6 sm:-bottom-8 z-30 pointer-events-none">
