@@ -27,6 +27,7 @@ import type { Category, Tag, NoteWithRelations, ChecklistItem, NoteType } from '
 import type { UpdateNoteRequest } from '@/lib/api/dto';
 import { ChecklistEditor } from './ChecklistEditor';
 import { type AutosaveStatus, formatRelativeTime, getErrorMessage } from './utils';
+import { smokeSound } from '@/lib/audio/smoke-sound-engine';
 
 export interface NoteEditorDialogProps {
   note: NoteWithRelations | null;
@@ -560,6 +561,14 @@ export function NoteEditorDialog({
             type="text"
             value={title}
             readOnly={isTrashed}
+            onKeyDown={(e) => {
+              if (isTrashed) return;
+              if (e.key === 'Backspace' || e.key === 'Delete') {
+                smokeSound.playPencilScratch('erase');
+              } else if (e.key.length === 1 || e.key === 'Enter') {
+                smokeSound.playPencilScratch('stroke');
+              }
+            }}
             onChange={(e) => handleTitleChange(e.target.value)}
             placeholder="Note title..."
             aria-label="Note title"
@@ -586,6 +595,14 @@ export function NoteEditorDialog({
                 <textarea
                   value={content}
                   readOnly={isTrashed}
+                  onKeyDown={(e) => {
+                    if (isTrashed) return;
+                    if (e.key === 'Backspace' || e.key === 'Delete') {
+                      smokeSound.playPencilScratch('erase');
+                    } else if (e.key.length === 1 || e.key === 'Enter') {
+                      smokeSound.playPencilScratch('stroke');
+                    }
+                  }}
                   onChange={(e) => handleContentChange(e.target.value)}
                   rows={3}
                   placeholder="Optional context or details..."
@@ -599,6 +616,14 @@ export function NoteEditorDialog({
             <textarea
               value={content}
               readOnly={isTrashed}
+              onKeyDown={(e) => {
+                if (isTrashed) return;
+                if (e.key === 'Backspace' || e.key === 'Delete') {
+                  smokeSound.playPencilScratch('erase');
+                } else if (e.key.length === 1 || e.key === 'Enter') {
+                  smokeSound.playPencilScratch('stroke');
+                }
+              }}
               onChange={(e) => handleContentChange(e.target.value)}
               rows={10}
               placeholder="Write your thoughts here... (Markdown supported as plain text)"

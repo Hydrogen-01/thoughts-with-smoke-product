@@ -13,15 +13,25 @@ export function SmokeBackground({ className = '' }: SmokeBackgroundProps) {
       className={`fixed inset-0 pointer-events-none overflow-hidden -z-10 transition-opacity duration-700 ${className}`}
       aria-hidden="true"
     >
-      {/* Light theme parchment + gold wash */}
-      <div className="absolute inset-0 dark:hidden smoke-gradient-light opacity-95" />
+      {/* Light theme cigarette-paper ivory + honey-cork gold gradient */}
+      <div className="absolute inset-0 dark:hidden smoke-gradient-light opacity-100" />
 
-      {/* Dark theme smoked obsidian + gold/crimson wash */}
+      {/* Dark theme toasted tobacco + glowing honey-cork + crimson ember gradient */}
       <div className="absolute inset-0 hidden dark:block smoke-gradient-dark opacity-100" />
 
-      {/* Ambient corner foil & ember glows */}
-      <div className="absolute -top-36 -right-36 w-[520px] h-[520px] rounded-full bg-brand-gold/[0.14] dark:bg-brand-gold/[0.09] blur-[110px]" />
-      <div className="absolute -bottom-40 -left-32 w-[460px] h-[460px] rounded-full bg-brand-crimson/[0.06] dark:bg-brand-crimson/[0.1] blur-[120px]" />
+      {/* Subtle horizontal ribbed cigarette-paper texture whisper */}
+      <div
+        className="absolute inset-0 opacity-[0.045] dark:opacity-[0.04]"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(0deg, rgba(132, 92, 42, 0.5) 0px, rgba(132, 92, 42, 0.5) 1px, transparent 1px, transparent 6px)',
+        }}
+      />
+
+      {/* Ambient honey-cork gold & crimson ember corner washes */}
+      <div className="absolute -top-36 -left-32 w-[560px] h-[560px] rounded-full bg-brand-cork/[0.24] dark:bg-brand-cork/[0.2] blur-[120px]" />
+      <div className="absolute -bottom-40 -right-32 w-[520px] h-[520px] rounded-full bg-brand-crimson/[0.11] dark:bg-brand-crimson/[0.2] blur-[130px]" />
+      <div className="absolute top-[28%] right-[18%] w-[420px] h-[420px] rounded-full bg-brand-gold-light/[0.28] dark:bg-brand-gold/[0.1] blur-[120px]" />
 
       {/* Soft rising smoke plumes */}
       <div

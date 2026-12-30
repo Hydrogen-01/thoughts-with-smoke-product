@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Flame, Pin, Loader2, CircleDot, RotateCw } from 
 import { SmokeBackground } from '@/components/brand/SmokeBackground';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { ThemeToggle } from '@/components/theme/theme-toggle';
+import { SoundToggle } from '@/components/brand/SoundToggle';
 import { UserProfileMenu } from '@/components/auth/UserProfileMenu';
 import { Button } from '@/components/ui/button';
 import {
@@ -67,12 +68,12 @@ export function RitualGatewayPage({
       {/* Atmospheric background with rising smoke plumes */}
       <SmokeBackground />
 
-      {/* Dual directional studio spotlights centered on the box & ashtray */}
+      {/* Dual directional cigarette-toned studio spotlights centered on the box & ashtray */}
       <div
         className="pointer-events-none fixed inset-0 -z-10 dark:hidden"
         style={{
           background:
-            'radial-gradient(ellipse 42% 54% at 28% 52%, rgba(216, 145, 36, 0.24), transparent 72%), radial-gradient(ellipse 38% 50% at 72% 54%, rgba(120, 96, 72, 0.16), transparent 70%)',
+            'radial-gradient(ellipse 46% 58% at 28% 52%, rgba(226, 152, 42, 0.34), rgba(208, 128, 30, 0.14) 50%, transparent 74%), radial-gradient(ellipse 40% 54% at 72% 54%, rgba(248, 240, 224, 0.42), rgba(182, 138, 78, 0.16) 52%, transparent 74%)',
         }}
         aria-hidden="true"
       />
@@ -80,7 +81,7 @@ export function RitualGatewayPage({
         className="pointer-events-none fixed inset-0 -z-10 hidden dark:block"
         style={{
           background:
-            'radial-gradient(ellipse 44% 58% at 28% 52%, rgba(224, 155, 56, 0.26), rgba(166, 36, 34, 0.1) 46%, transparent 74%), radial-gradient(ellipse 40% 54% at 72% 54%, rgba(166, 36, 34, 0.14), rgba(60, 44, 34, 0.16) 52%, transparent 74%)',
+            'radial-gradient(ellipse 48% 60% at 28% 52%, rgba(232, 158, 48, 0.34), rgba(166, 36, 34, 0.14) 48%, transparent 76%), radial-gradient(ellipse 42% 56% at 72% 54%, rgba(196, 128, 42, 0.2), rgba(92, 52, 20, 0.18) 54%, transparent 76%)',
         }}
         aria-hidden="true"
       />
@@ -96,7 +97,8 @@ export function RitualGatewayPage({
           <BrandLogo size={32} showText={true} showTagline={false} />
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <SoundToggle />
           <ThemeToggle />
           <UserProfileMenu variant="compact" />
         </div>

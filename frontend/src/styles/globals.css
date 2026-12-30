@@ -100,16 +100,20 @@
 
 @layer utilities {
   .smoke-gradient-light {
+    /* Sunlit Gold Flake cigarette gradient: ribbed ivory paper -> honey-cork amber -> toasted gold edge */
     background:
-      radial-gradient(ellipse 68% 58% at 18% 14%, rgba(224, 155, 56, 0.16), transparent 62%),
-      radial-gradient(ellipse 56% 52% at 86% 84%, rgba(166, 36, 34, 0.06), transparent 58%),
-      linear-gradient(155deg, #f5efe3 0%, #ece3d4 52%, #e4d9c7 100%);
+      radial-gradient(ellipse 68% 58% at 16% 18%, rgba(226, 152, 42, 0.34), rgba(212, 134, 34, 0.14) 48%, transparent 72%),
+      radial-gradient(ellipse 58% 54% at 86% 80%, rgba(166, 36, 34, 0.13), rgba(208, 128, 30, 0.12) 45%, transparent 72%),
+      radial-gradient(ellipse 75% 48% at 50% 102%, rgba(182, 118, 28, 0.24), transparent 70%),
+      linear-gradient(148deg, #faf6ec 0%, #f1e5cd 36%, #e7cfa2 72%, #d9b478 100%);
   }
   .smoke-gradient-dark {
+    /* Smoldering Gold Flake cigarette gradient: deep toasted tobacco -> warm honey-cork amber -> ember crimson */
     background:
-      radial-gradient(ellipse 62% 52% at 22% 16%, rgba(224, 155, 56, 0.12), transparent 60%),
-      radial-gradient(ellipse 52% 48% at 82% 78%, rgba(166, 36, 34, 0.14), transparent 58%),
-      linear-gradient(160deg, #140d0a 0%, #1c120d 50%, #120c09 100%);
+      radial-gradient(ellipse 66% 56% at 18% 20%, rgba(232, 158, 48, 0.28), rgba(168, 96, 22, 0.14) 48%, transparent 74%),
+      radial-gradient(ellipse 58% 52% at 84% 78%, rgba(166, 36, 34, 0.22), rgba(122, 62, 18, 0.14) 50%, transparent 74%),
+      radial-gradient(ellipse 80% 42% at 50% 105%, rgba(218, 138, 36, 0.16), transparent 68%),
+      linear-gradient(152deg, #1b1109 0%, #2d1b0e 34%, #3c2411 64%, #1a0f08 100%);
   }
 
   .gold-foil-surface {

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { ThemeToggle } from '../theme/theme-toggle';
+import { SoundToggle } from '../brand/SoundToggle';
 import { BrandLogo } from '../brand/BrandLogo';
 import { UserProfileMenu } from '../auth/UserProfileMenu';
 
@@ -163,6 +164,9 @@ export function TopBar({
             </button>
           </div>
         )}
+
+        {/* Sound Effects Toggle (fire, lighter & pencil) */}
+        <SoundToggle />
 
         {/* Mobile Theme Toggle */}
         <div className="tablet:hidden">

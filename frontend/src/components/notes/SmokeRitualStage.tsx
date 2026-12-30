@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { CigaretteBurnBar } from './CigaretteBurnBar';
 import { SmokeRitualShowcase, type RitualPhase } from './SmokeRitualShowcase';
 import { getErrorMessage, type AutosaveStatus } from './utils';
+import { smokeSound } from '@/lib/audio/smoke-sound-engine';
 import type { Category, NoteWithRelations } from '@/lib/api/types';
 import type { UpdateNoteRequest } from '@/lib/api/dto';
 
@@ -246,6 +247,13 @@ export function ActiveRitualBanner({
           type="text"
           value={title}
           readOnly={isAshing}
+          onKeyDown={(e) => {
+            if (e.key === 'Backspace' || e.key === 'Delete') {
+              smokeSound.playPencilScratch('erase');
+            } else if (e.key.length === 1 || e.key === 'Enter') {
+              smokeSound.playPencilScratch('stroke');
+            }
+          }}
           onChange={(e) => {
             setTitle(e.target.value);
             scheduleSave(e.target.value, content);
@@ -260,6 +268,13 @@ export function ActiveRitualBanner({
         <textarea
           value={content}
           readOnly={isAshing}
+          onKeyDown={(e) => {
+            if (e.key === 'Backspace' || e.key === 'Delete') {
+              smokeSound.playPencilScratch('erase');
+            } else if (e.key.length === 1 || e.key === 'Enter') {
+              smokeSound.playPencilScratch('stroke');
+            }
+          }}
           onChange={(e) => {
             setContent(e.target.value);
             scheduleSave(title, e.target.value);

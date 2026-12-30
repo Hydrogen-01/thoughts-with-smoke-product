@@ -33,6 +33,7 @@ import { PackStatsRing } from './PackStatsRing';
 import { AshtrayRail } from './AshtrayRail';
 import { CigaretteBurnBar } from './CigaretteBurnBar';
 import { formatRelativeTime } from './utils';
+import { smokeSound } from '@/lib/audio/smoke-sound-engine';
 
 const PACK_CAPACITY = 6;
 const PACK_STORAGE_PREFIX = 'thoughts-with-smoke:pack-state:v1:';
@@ -196,13 +197,15 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
     }
     if (view !== 'notes') navigate('notes');
 
-    // Step 1: pull a fresh cigarette up out of the pack
+    // Step 1: pull a fresh cigarette up out of the pack + play crisp cardboard/paper slide
+    smokeSound.playPackSlide();
     setRitualPhase('pulling');
     if (pullTimerRef.current !== null) window.clearTimeout(pullTimerRef.current);
     if (lightTimerRef.current !== null) window.clearTimeout(lightTimerRef.current);
 
     pullTimerRef.current = window.setTimeout(() => {
-      // Step 2: brass flip lighter sweeps in, sparks, ignites the flame
+      // Step 2: brass flip lighter sweeps in, sparks, ignites the flame + realistic lighter/fire sound
+      smokeSound.playLighterSparkAndFlame();
       setRitualPhase('lighting');
 
       lightTimerRef.current = window.setTimeout(() => {
@@ -234,7 +237,8 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
 
   const handleFinishAndAsh = useCallback(() => {
     if (!litNote || ritualPhase !== 'lit') return;
-    // Step 3: stub flies into the ashtray with ash puff & fading ember
+    // Step 3: stub flies into the ashtray with ash puff, fading ember & sizzle/tap sound
+    smokeSound.playAshStub();
     setRitualPhase('ashing');
     setActiveBurnPercent(100);
     setSmokedCount((c) => Math.min(PACK_CAPACITY, c + 1));
