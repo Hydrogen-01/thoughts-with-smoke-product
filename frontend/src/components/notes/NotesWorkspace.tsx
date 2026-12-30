@@ -28,6 +28,7 @@ import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { ManageCategoriesDialog, ManageTagsDialog } from './OrganizationDialogs';
 import { ActiveRitualBanner } from './SmokeRitualStage';
 import type { RitualPhase } from './SmokeRitualShowcase';
+import { RitualGatewayPage, type GatewayView } from './RitualGatewayPage';
 import { PackStatsRing } from './PackStatsRing';
 import { AshtrayRail } from './AshtrayRail';
 import { CigaretteBurnBar } from './CigaretteBurnBar';
@@ -86,6 +87,12 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
   const [isCategoriesDialogOpen, setIsCategoriesDialogOpen] = useState(false);
   const [isTagsDialogOpen, setIsTagsDialogOpen] = useState(false);
 
+  // Pure full-screen gateway shown first on login (no dashboard until user picks)
+  const [enteredDashboard, setEnteredDashboard] = useState(
+    () => Boolean(routeNoteId) || view !== 'notes'
+  );
+  const [gatewayView, setGatewayView] = useState<GatewayView>('table');
+
   // Pack & Ashtray ritual state (smoked cigarettes never return to the box)
   const [litNote, setLitNote] = useState<NoteWithRelations | null>(null);
   const [ritualPhase, setRitualPhase] = useState<RitualPhase>('idle');
@@ -122,11 +129,12 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
 
   const freshLeft = Math.max(0, PACK_CAPACITY - smokedCount);
 
-  // Sync deep-linked noteId (#/notes/:id) into editor modal
+  // Sync deep-linked noteId (#/notes/:id) into editor modal & bypass gateway
   useEffect(() => {
     if (!routeNoteId) {
       return;
     }
+    setEnteredDashboard(true);
     const existing = workspace.notes.find((n) => n.id === routeNoteId);
     if (existing) {
       setActiveNote(existing);
@@ -211,6 +219,7 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
               setLitNote(created);
               setActiveBurnPercent(12);
               setRitualPhase('lit');
+              setEnteredDashboard(true);
             } else {
               setRitualPhase('idle');
             }
@@ -354,11 +363,47 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
     document.getElementById('notes-library-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const handleOpenGateway = useCallback(() => {
+    setGatewayView('table');
+    setEnteredDashboard(false);
+    if (view !== 'notes') navigate('notes');
+  }, [view, navigate]);
+
+  const handleSelectFromAshtray = useCallback(
+    (note: NoteWithRelations) => {
+      setEnteredDashboard(true);
+      handleOpenNote(note);
+    },
+    [handleOpenNote]
+  );
+
+  // FIRST SCREEN AFTER LOGIN: ONLY the Cigarette Box & Ashtray (NO dashboard, NO sidebar, NO topbar)
+  if (!enteredDashboard && view === 'notes' && !routeNoteId) {
+    return (
+      <RitualGatewayPage
+        gatewayView={gatewayView}
+        phase={ritualPhase}
+        freshLeft={freshLeft}
+        packCapacity={PACK_CAPACITY}
+        notes={workspace.notes}
+        totalSavedCount={workspace.totalCount}
+        isLoadingNotes={workspace.isLoadingNotes}
+        onPullNew={handlePullAndLight}
+        onRefillPack={() => setSmokedCount(0)}
+        onOpenAshtrayView={() => setGatewayView('ashtray')}
+        onBackToTable={() => setGatewayView('table')}
+        onSelectNote={handleSelectFromAshtray}
+        onOpenDashboard={() => setEnteredDashboard(true)}
+      />
+    );
+  }
+
   return (
     <AppShell
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       onNewNote={() => void handlePullAndLight()}
+      onOpenGateway={handleOpenGateway}
       viewMode={viewMode}
       onViewModeChange={setViewMode}
       categories={workspace.categories}

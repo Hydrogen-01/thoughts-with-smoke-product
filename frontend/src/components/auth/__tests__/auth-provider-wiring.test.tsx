@@ -43,7 +43,14 @@ describe('Root Auth Provider Wiring Integration Suite', () => {
     const signInSubmit = screen.getByRole('button', { name: /^sign in$/i });
     fireEvent.click(signInSubmit);
 
-    // 4. Notes workspace renders via return target (#/notes)
+    // 4. Pure Cigarette & Ashtray gateway renders first after login (no dashboard yet)
+    expect(await screen.findByTestId('ritual-gateway-page')).toBeInTheDocument();
+    expect(screen.queryByTestId('dashboard-workspace')).not.toBeInTheDocument();
+
+    // Enter dashboard via Ashtray -> Dashboard
+    fireEvent.click(screen.getByTestId('open-ashtray-view-button'));
+    fireEvent.click(await screen.findByTestId('open-full-dashboard-button'));
+
     expect(await screen.findByTestId('dashboard-workspace')).toBeInTheDocument();
     expect(await screen.findByTestId('pinned-notes-grid')).toBeInTheDocument();
 

@@ -10,6 +10,7 @@ export interface AppShellProps {
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
   onNewNote?: () => void;
+  onOpenGateway?: () => void;
   viewMode?: 'grid' | 'list';
   onViewModeChange?: (mode: 'grid' | 'list') => void;
   categories?: Category[];
@@ -27,6 +28,7 @@ export function AppShell({
   searchQuery,
   onSearchChange,
   onNewNote,
+  onOpenGateway,
   viewMode = 'grid',
   onViewModeChange,
   categories,
@@ -49,6 +51,7 @@ export function AppShell({
       {/* Desktop / Tablet Sidebar */}
       <Sidebar
         onNewNote={onNewNote}
+        onOpenGateway={onOpenGateway}
         categories={categories}
         tags={tags}
         selectedCategoryId={selectedCategoryId}

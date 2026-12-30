@@ -270,6 +270,11 @@ describe('App Live Notes Workspace Suite', () => {
     window.location.hash = '';
   });
 
+  async function enterDashboard() {
+    fireEvent.click(await screen.findByTestId('open-ashtray-view-button'));
+    fireEvent.click(await screen.findByTestId('open-full-dashboard-button'));
+  }
+
   it('renders dashboard workspace backed by real ApiClient seed notes', async () => {
     render(
       <TooltipProvider delayDuration={0}>
@@ -277,6 +282,7 @@ describe('App Live Notes Workspace Suite', () => {
       </TooltipProvider>
     );
 
+    await enterDashboard();
     expect(await screen.findByTestId('dashboard-workspace')).toBeInTheDocument();
     expect(await screen.findByTestId('pinned-notes-grid')).toBeInTheDocument();
     expect(screen.getByTestId('other-notes-grid')).toBeInTheDocument();
@@ -290,6 +296,7 @@ describe('App Live Notes Workspace Suite', () => {
       </TooltipProvider>
     );
 
+    await enterDashboard();
     const quickInput = await screen.findByTestId('quick-note-input');
     const quickSubmit = screen.getByTestId('quick-note-submit');
 
@@ -304,6 +311,7 @@ describe('App Live Notes Workspace Suite', () => {
       </TooltipProvider>
     );
 
+    await enterDashboard();
     await screen.findByTestId('pinned-notes-grid');
     const searchInput = screen.getByTestId('topbar-search-input');
     fireEvent.change(searchInput, { target: { value: 'nonexistent-xyz-term-999' } });

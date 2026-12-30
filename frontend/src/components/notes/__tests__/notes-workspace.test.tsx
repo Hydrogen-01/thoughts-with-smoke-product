@@ -31,6 +31,14 @@ function setupWorkspace(options?: { initialHash?: string; autosaveDebounceMs?: n
   return { ...utils, apiClient, authClient, db };
 }
 
+async function enterDashboardViaAshtray() {
+  const ashtrayBtn = await screen.findByTestId('open-ashtray-view-button');
+  fireEvent.click(ashtrayBtn);
+  const dashBtn = await screen.findByTestId('open-full-dashboard-button');
+  fireEvent.click(dashBtn);
+  await screen.findByTestId('dashboard-workspace');
+}
+
 const ELENA_NOTE_1_ID = '30000000-0000-0000-0000-000000000001';
 const ELENA_NOTE_1_TITLE = 'System Principles & Calm Editorial Philosophy';
 
@@ -41,6 +49,7 @@ describe('NotesWorkspace Integration Suite', () => {
 
   it('loads and renders Elena seed notes, categories, and tags', async () => {
     setupWorkspace();
+    await enterDashboardViaAshtray();
 
     const pinnedGrid = await screen.findByTestId('pinned-notes-grid');
     expect(within(pinnedGrid).getByText(ELENA_NOTE_1_TITLE)).toBeInTheDocument();
@@ -51,6 +60,7 @@ describe('NotesWorkspace Integration Suite', () => {
 
   it('creates a new note via the quick-note capture bar', async () => {
     setupWorkspace();
+    await enterDashboardViaAshtray();
 
     await screen.findByTestId('pinned-notes-grid');
     const titleInput = screen.getByTestId('quick-note-input');
@@ -71,6 +81,7 @@ describe('NotesWorkspace Integration Suite', () => {
 
   it('opens editor, autosaves edits with Saving/Saved status, and persists changes', async () => {
     setupWorkspace({ autosaveDebounceMs: 30 });
+    await enterDashboardViaAshtray();
 
     const card = await screen.findByTestId(`note-card-${ELENA_NOTE_1_ID}`);
     fireEvent.click(card);
@@ -94,6 +105,7 @@ describe('NotesWorkspace Integration Suite', () => {
 
   it('surfaces autosave errors and lets the user retry cleanly', async () => {
     const { apiClient } = setupWorkspace({ autosaveDebounceMs: 20 });
+    await enterDashboardViaAshtray();
 
     const updateSpy = vi
       .spyOn(apiClient, 'updateNote')
@@ -119,6 +131,7 @@ describe('NotesWorkspace Integration Suite', () => {
 
   it('supports pin/unpin, archive, trash, restore, and permanent delete with confirmation', async () => {
     setupWorkspace();
+    await enterDashboardViaAshtray();
 
     await screen.findByTestId(`note-card-${ELENA_NOTE_1_ID}`);
 
@@ -180,6 +193,7 @@ describe('NotesWorkspace Integration Suite', () => {
 
   it('creates a checklist note and supports adding, toggling, and deleting items', async () => {
     setupWorkspace();
+    await enterDashboardViaAshtray();
 
     await screen.findByTestId('pinned-notes-grid');
     fireEvent.click(screen.getByTestId('quick-note-checklist-button'));
@@ -210,6 +224,7 @@ describe('NotesWorkspace Integration Suite', () => {
 
   it('filters notes by category and label from the sidebar and creates a new category', async () => {
     setupWorkspace();
+    await enterDashboardViaAshtray();
 
     await screen.findByTestId(`note-card-${ELENA_NOTE_1_ID}`);
 

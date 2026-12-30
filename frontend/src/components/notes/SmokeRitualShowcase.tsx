@@ -39,16 +39,20 @@ const BUTT_POSITIONS = [
  * Photorealistic layered CSS/SVG Gold Flake Reserve cigarette box.
  * No trademark logos or health-warning imagery; pure studio-lit foil, cork & paper craft.
  */
-function CigarettePackVisual({
+export function CigarettePackVisual({
   freshLeft,
   packCapacity,
   isPulling,
   onClick,
+  size = 'default',
+  hideCaption = false,
 }: {
   freshLeft: number;
   packCapacity: number;
   isPulling: boolean;
   onClick: () => void;
+  size?: 'default' | 'hero';
+  hideCaption?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
   const clampedFresh = Math.max(0, Math.min(packCapacity, freshLeft));
@@ -71,12 +75,20 @@ function CigarettePackVisual({
     >
       {/* Surface contact shadow */}
       <div
-        className="pointer-events-none absolute -bottom-3 w-[174px] h-7 rounded-full bg-black/35 dark:bg-black/70 blur-xl transition-transform duration-300 group-hover:scale-105"
+        className={`pointer-events-none absolute -bottom-3 rounded-full bg-black/35 dark:bg-black/75 blur-xl transition-transform duration-300 group-hover:scale-105 ${
+          size === 'hero' ? 'w-[220px] h-9' : 'w-[174px] h-7'
+        }`}
         aria-hidden="true"
       />
 
       {/* Main pack assembly */}
-      <div className="relative w-[176px] h-[238px] flex items-end justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5">
+      <div
+        className={`relative w-[176px] h-[238px] flex items-end justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          size === 'hero'
+            ? 'scale-[1.16] sm:scale-[1.32] group-hover:-translate-y-2'
+            : 'group-hover:-translate-y-1.5'
+        }`}
+      >
         {/* Back open hinged flip-top lid */}
         <div
           className={`absolute top-[42px] left-[11px] right-[11px] h-[68px] rounded-t-xl border border-brand-gold-light/40 origin-bottom transition-transform duration-500 ${
@@ -229,14 +241,16 @@ function CigarettePackVisual({
       </div>
 
       {/* Caption below pack */}
-      <div className="mt-4 text-center space-y-0.5">
-        <p className="font-serif font-bold text-base text-foreground group-hover:text-brand-gold-deep dark:group-hover:text-brand-gold transition-colors">
-          {clampedFresh > 0 ? 'Cigarette Box' : 'Empty Pack'}
-        </p>
-        <p className="text-[11px] font-mono text-muted-foreground">
-          {clampedFresh > 0 ? 'Click to pull & light a new note' : 'Click to open a fresh pack'}
-        </p>
-      </div>
+      {!hideCaption && (
+        <div className="mt-4 text-center space-y-0.5">
+          <p className="font-serif font-bold text-base text-foreground group-hover:text-brand-gold-deep dark:group-hover:text-brand-gold transition-colors">
+            {clampedFresh > 0 ? 'Cigarette Box' : 'Empty Pack'}
+          </p>
+          <p className="text-[11px] font-mono text-muted-foreground">
+            {clampedFresh > 0 ? 'Click to pull & light a new note' : 'Click to open a fresh pack'}
+          </p>
+        </div>
+      )}
     </button>
   );
 }
@@ -244,11 +258,11 @@ function CigarettePackVisual({
 /**
  * Brushed antique brass flip lighter with animated flint sparks and flickering flame.
  */
-function BrassLighterIgnitionOverlay() {
+export function BrassLighterIgnitionOverlay({ className = '' }: { className?: string }) {
   return (
     <div
       data-testid="lighter-ignition-stage"
-      className="relative w-full min-h-[250px] flex flex-col items-center justify-center py-6 px-4 overflow-hidden select-none"
+      className={`relative w-full min-h-[250px] flex flex-col items-center justify-center py-6 px-4 overflow-hidden select-none ${className}`}
     >
       {/* Warm flickering light halo filling the studio */}
       <div
@@ -380,18 +394,22 @@ function BrassLighterIgnitionOverlay() {
 /**
  * Sculpted circular obsidian/stone ashtray holding real smoked cigarette butts (saved notes).
  */
-function AshtrayVisual({
+export function AshtrayVisual({
   savedNotes,
   totalSavedCount,
   isReceivingAsh,
   onOpenNote,
   onBrowseAshtray,
+  size = 'default',
+  hideCaption = false,
 }: {
   savedNotes: NoteWithRelations[];
   totalSavedCount: number;
   isReceivingAsh: boolean;
   onOpenNote: (note: NoteWithRelations) => void;
   onBrowseAshtray: () => void;
+  size?: 'default' | 'hero';
+  hideCaption?: boolean;
 }) {
   const [hoveredButtId, setHoveredButtId] = useState<string | null>(null);
   const butts = savedNotes.slice(0, 6);
@@ -401,7 +419,9 @@ function AshtrayVisual({
     <div className="relative flex flex-col items-center select-none">
       {/* Surface contact shadow */}
       <div
-        className="pointer-events-none absolute -bottom-3 w-[204px] h-8 rounded-full bg-black/35 dark:bg-black/75 blur-xl"
+        className={`pointer-events-none absolute -bottom-3 rounded-full bg-black/35 dark:bg-black/78 blur-xl ${
+          size === 'hero' ? 'w-[248px] h-9' : 'w-[204px] h-8'
+        }`}
         aria-hidden="true"
       />
 
@@ -418,7 +438,11 @@ function AshtrayVisual({
         }}
         data-testid="ashtray-trigger"
         aria-label={`Ashtray with ${totalSavedCount} saved notes`}
-        className="group relative w-[204px] h-[204px] sm:w-[214px] sm:h-[214px] rounded-full flex items-center justify-center cursor-pointer transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 focus:outline-hidden"
+        className={`group relative rounded-full flex items-center justify-center cursor-pointer transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-hidden ${
+          size === 'hero'
+            ? 'w-[228px] h-[228px] sm:w-[258px] sm:h-[258px] hover:-translate-y-2'
+            : 'w-[204px] h-[204px] sm:w-[214px] sm:h-[214px] hover:-translate-y-1.5'
+        }`}
       >
         {/* Outer bevelled dish rim (light & dark tuned) */}
         <div className="absolute inset-0 rounded-full ashtray-rim-light dark:ashtray-rim-dark border border-brand-gold/40 dark:border-brand-gold/25" />
@@ -530,14 +554,16 @@ function AshtrayVisual({
       </div>
 
       {/* Caption below ashtray */}
-      <div className="mt-4 text-center space-y-0.5">
-        <p className="font-serif font-bold text-base text-foreground">
-          Ashtray · <span className="tabular-nums">{totalSavedCount}</span> saved
-        </p>
-        <p className="text-[11px] font-mono text-muted-foreground">
-          {butts.length > 0 ? 'Click any smoked butt to revisit' : 'Finished notes rest in ash'}
-        </p>
-      </div>
+      {!hideCaption && (
+        <div className="mt-4 text-center space-y-0.5">
+          <p className="font-serif font-bold text-base text-foreground">
+            Ashtray · <span className="tabular-nums">{totalSavedCount}</span> saved
+          </p>
+          <p className="text-[11px] font-mono text-muted-foreground">
+            {butts.length > 0 ? 'Click any smoked butt to revisit' : 'Finished notes rest in ash'}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

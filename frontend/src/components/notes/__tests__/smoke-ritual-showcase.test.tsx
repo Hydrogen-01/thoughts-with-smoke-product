@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, act, within } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { NavigationProvider } from '@/components/router/AppRouter';
 import { AuthProvider } from '@/lib/auth/auth-provider';
@@ -9,6 +9,9 @@ import { MockApiAdapter } from '@/lib/api/mock-api-adapter';
 import { MockDatabase } from '@/lib/api/storage/mock-database';
 import { MemoryStorageDriver } from '@/lib/api/storage/memory-storage-driver';
 import { NotesWorkspace } from '../NotesWorkspace';
+
+const ELENA_NOTE_1_ID = '30000000-0000-0000-0000-000000000001';
+const ELENA_NOTE_1_TITLE = 'System Principles & Calm Editorial Philosophy';
 
 function setupWorkspace() {
   const driver = new MemoryStorageDriver();
@@ -29,7 +32,7 @@ function setupWorkspace() {
   );
 }
 
-describe('Single-Screen Smoke Ritual Showcase', () => {
+describe('Pure Full-Screen Cigarette & Ashtray Gateway', () => {
   beforeEach(() => {
     window.localStorage?.clear?.();
     window.location.hash = '#/notes';
@@ -39,17 +42,41 @@ describe('Single-Screen Smoke Ritual Showcase', () => {
     vi.useRealTimers();
   });
 
-  it('shows both the cigarette box and ashtray on the single screen right after login', async () => {
+  it('shows ONLY the cigarette box and ashtray first — zero dashboard, sidebar, or topbar', async () => {
     setupWorkspace();
 
-    const hero = await screen.findByTestId('ritual-hero-banner');
-    expect(within(hero).getByTestId('cigarette-box-trigger')).toBeInTheDocument();
-    expect(within(hero).getByTestId('ashtray-trigger')).toBeInTheDocument();
-    expect(within(hero).getByText(/New thoughts,/i)).toBeInTheDocument();
-    expect(within(hero).getByText(/Old thoughts, smoked cigarette\./i)).toBeInTheDocument();
+    expect(await screen.findByTestId('ritual-gateway-page')).toBeInTheDocument();
+    expect(screen.getByTestId('gateway-table-view')).toBeInTheDocument();
+    expect(screen.getByTestId('cigarette-box-trigger')).toBeInTheDocument();
+    expect(screen.getByTestId('ashtray-trigger')).toBeInTheDocument();
+
+    // Dashboard chrome must NOT be shown on entry
+    expect(screen.queryByTestId('dashboard-workspace')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('app-sidebar')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('app-topbar')).not.toBeInTheDocument();
   });
 
-  it('animates pulling a cigarette, lighting with brass lighter, writing, and ashing permanently out of the pack', async () => {
+  it('opens the ashtray showing each smoked cigarette labeled with its title, and opens the dashboard on pick', async () => {
+    setupWorkspace();
+
+    const ashtray = await screen.findByTestId('ashtray-trigger');
+    fireEvent.click(ashtray);
+
+    expect(await screen.findByTestId('gateway-ashtray-view')).toBeInTheDocument();
+    expect(screen.queryByTestId('dashboard-workspace')).not.toBeInTheDocument();
+
+    // Each saved note appears as a smoked cigarette labeled with its title
+    const cig = await screen.findByTestId(`ashtray-cigarette-${ELENA_NOTE_1_ID}`);
+    expect(cig).toHaveTextContent(ELENA_NOTE_1_TITLE);
+
+    // Picking a named smoked cigarette opens the dashboard with that note editor
+    fireEvent.click(cig);
+
+    expect(await screen.findByTestId('dashboard-workspace')).toBeInTheDocument();
+    expect(await screen.findByTestId('note-editor-dialog')).toBeInTheDocument();
+  });
+
+  it('pulls a cigarette, lights with the brass lighter, opens dashboard in lit composer, and ashes permanently out of the pack', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     setupWorkspace();
 
@@ -58,22 +85,25 @@ describe('Single-Screen Smoke Ritual Showcase', () => {
 
     fireEvent.click(box);
 
-    // Phase 1: pulling
+    // Phase 1: pulling on pure gateway screen
     expect(screen.getByText('Drawing a fresh cigarette...')).toBeInTheDocument();
+    expect(screen.queryByTestId('dashboard-workspace')).not.toBeInTheDocument();
 
-    // Phase 2: brass lighter ignition
+    // Phase 2: brass lighter ignition on pure gateway screen
     await act(async () => {
       vi.advanceTimersByTime(650);
     });
     expect(screen.getByTestId('lighter-ignition-stage')).toBeInTheDocument();
+    expect(screen.queryByTestId('dashboard-workspace')).not.toBeInTheDocument();
 
-    // Phase 3: lit composer
+    // Phase 3: opens dashboard straight into the lit composer
     await act(async () => {
       vi.advanceTimersByTime(1100);
     });
+    expect(await screen.findByTestId('dashboard-workspace')).toBeInTheDocument();
     expect(await screen.findByTestId('lit-note-composer')).toBeInTheDocument();
 
-    // Phase 4: Finish & Ash decrements pack permanently (never returns to box)
+    // Phase 4: Finish & Ash permanently decrements remaining fresh cigarettes
     fireEvent.click(screen.getByTestId('finish-and-ash-button'));
 
     await act(async () => {

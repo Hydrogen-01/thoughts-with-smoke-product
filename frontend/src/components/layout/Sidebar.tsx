@@ -6,6 +6,7 @@ import {
   Trash2,
   Plus,
   Settings2,
+  Flame,
 } from 'lucide-react';
 import { BrandLogo } from '../brand/BrandLogo';
 import { Button } from '../ui/button';
@@ -18,6 +19,7 @@ import type { Category, Tag } from '@/lib/api/types';
 export interface SidebarProps {
   className?: string;
   onNewNote?: () => void;
+  onOpenGateway?: () => void;
   categories?: Category[];
   tags?: Tag[];
   selectedCategoryId?: string | null;
@@ -31,6 +33,7 @@ export interface SidebarProps {
 export function Sidebar({
   className = '',
   onNewNote,
+  onOpenGateway,
   categories = [],
   tags = [],
   selectedCategoryId = null,
@@ -78,7 +81,7 @@ export function Sidebar({
       </div>
 
       {/* New Note Action */}
-      <div className="p-3 laptop:p-4">
+      <div className="p-3 laptop:p-4 space-y-2">
         {/* Desktop / Laptop: Full button */}
         <Button
           onClick={onNewNote}
@@ -89,6 +92,19 @@ export function Sidebar({
           <Plus className="w-4 h-4 shrink-0" />
           <span>New note</span>
         </Button>
+
+        {onOpenGateway && (
+          <Button
+            variant="outline"
+            onClick={onOpenGateway}
+            className="hidden laptop:flex w-full items-center justify-center gap-2 h-8 px-3 rounded-xl text-[11px] font-mono border-brand-gold/25 hover:border-brand-gold/55 bg-background/40 text-muted-foreground hover:text-foreground"
+            data-testid="sidebar-open-gateway"
+            aria-label="Open Pack and Ashtray"
+          >
+            <Flame className="w-3.5 h-3.5 text-brand-gold-deep dark:text-brand-gold" />
+            <span>Pack &amp; Ashtray</span>
+          </Button>
+        )}
 
         {/* Tablet: Icon-only button with tooltip */}
         <div className="laptop:hidden tablet:flex justify-center">
