@@ -124,7 +124,7 @@ export function CigarettePackVisual({
             }}
           />
 
-          {/* Standing fresh rolled cigarettes */}
+          {/* Standing full-length fresh rolled cigarettes (bottom hidden deep inside pack behind front foil) */}
           {clampedFresh === 0 ? (
             <div className="absolute inset-x-0 bottom-7 flex flex-col items-center justify-center text-center">
               <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-brand-gold-light/60">
@@ -132,21 +132,21 @@ export function CigarettePackVisual({
               </span>
             </div>
           ) : (
-            <div className="absolute inset-x-0 bottom-4 h-[106px] flex items-end justify-center z-10">
+            <div className="absolute inset-x-0 -bottom-[72px] h-[204px] flex items-end justify-center z-10">
               {STICK_SLOTS.slice(0, clampedFresh).map((slot, idx) => {
                 const isLead = idx === leadStickIndex;
                 const shouldRise = isPulling && isLead;
-                const hoverLift = hovered && isLead && !isPulling ? -18 : hovered ? -4 : 0;
+                const hoverLift = hovered && isLead && !isPulling ? -22 : hovered ? -5 : 0;
 
                 return (
                   <div
                     key={idx}
-                    className={`absolute bottom-0 w-[19px] origin-bottom transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`absolute bottom-0 w-[20px] origin-bottom transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       shouldRise ? 'animate-cig-pull-out z-30' : ''
                     }`}
                     style={{
-                      height: `${slot.heightPct}%`,
-                      left: `calc(50% + ${slot.offsetX}px - 9.5px)`,
+                      height: `${Math.round((slot.heightPct / 100) * 196)}px`,
+                      left: `calc(50% + ${slot.offsetX}px - 10px)`,
                       transform: shouldRise
                         ? undefined
                         : `translateY(${hoverLift}px) rotate(${slot.tilt}deg)`,
@@ -163,18 +163,20 @@ export function CigarettePackVisual({
                       }}
                     />
 
-                    {/* Cork Filter Tip */}
-                    <div className="relative w-full h-[38%] cork-vertical-tip rounded-t-[3px]">
+                    {/* Realistic Honey-Cork Filter Tip (~27% of full cigarette length) */}
+                    <div className="relative w-full h-[27%] cork-vertical-tip rounded-t-[3px]">
                       {/* Metallic gold divider ring */}
                       <div className="absolute bottom-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#7c5316] via-[#f8e5ad] to-[#7c5316]" />
                     </div>
 
-                    {/* Ribbed White Cigarette Paper */}
-                    <div className="relative w-full h-[62%] stick-vertical-paper overflow-hidden">
-                      {/* Tiny heritage burgundy crest medallion */}
-                      <div className="absolute top-[7px] left-1/2 -translate-x-1/2 w-[11px] h-[5px] rounded-full crimson-ribbon border border-brand-gold-light/65 flex items-center justify-center opacity-90">
-                        <span className="w-1.5 h-[0.7px] bg-brand-ivory/80" />
+                    {/* Full-Length Ribbed White Cigarette Paper (~73% of full cigarette length) */}
+                    <div className="relative w-full h-[73%] stick-vertical-paper overflow-hidden rounded-b-[1px]">
+                      {/* Heritage burgundy crest medallion printed near cork ring */}
+                      <div className="absolute top-[9px] left-1/2 -translate-x-1/2 w-[12px] h-[6px] rounded-full crimson-ribbon border border-brand-gold-light/70 flex items-center justify-center opacity-95">
+                        <span className="w-1.5 h-[0.7px] bg-brand-ivory/85" />
                       </div>
+                      {/* Subtle unlit packed tobacco tip shading at bottom end */}
+                      <div className="absolute bottom-0 inset-x-0 h-[4px] bg-gradient-to-t from-[#5e4628]/70 to-transparent" />
                     </div>
                   </div>
                 );

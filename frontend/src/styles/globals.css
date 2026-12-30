@@ -363,8 +363,8 @@
   /* ---- Choreographed Ritual Animations ---- */
   @keyframes cig-pull-out {
     0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
-    52% { transform: translate3d(0, -82px, 0) rotate(-3deg) scale(1.06); opacity: 1; }
-    100% { transform: translate3d(28px, -110px, 0) rotate(12deg) scale(1.1); opacity: 1; }
+    58% { transform: translate3d(0, -118px, 0) rotate(-2deg) scale(1.04); opacity: 1; }
+    100% { transform: translate3d(34px, -162px, 0) rotate(14deg) scale(1.1); opacity: 1; }
   }
   .animate-cig-pull-out {
     animation: cig-pull-out 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
