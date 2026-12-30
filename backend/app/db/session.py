@@ -23,6 +23,9 @@ def get_engine() -> AsyncEngine:
     else:
         kwargs["pool_size"] = 5
         kwargs["max_overflow"] = 10
+        # Required when using Supabase Transaction Pooler (PgBouncer port 6543) with asyncpg
+        if ":6543/" in settings.DATABASE_URL or "pooler.supabase.com" in settings.DATABASE_URL:
+            kwargs["connect_args"] = {"statement_cache_size": 0}
     return create_async_engine(settings.DATABASE_URL, **kwargs)
 
 

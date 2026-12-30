@@ -31,8 +31,8 @@ Every business call flows exclusively through `frontend/src/lib/api/client.inter
 - **Pagination:** keyset cursor Base64 JSON `{ t: ISO_UTC, id: UUID }` ordered by `(updated_at DESC, id DESC)`
 
 ## Release record template
-- Frontend Git tag: _(pending `git init` & release tag)_
-- Frontend commit SHA: _(pending `git init` & initial commit)_
+- Frontend Git tag: `v0.2.0-track-a`
+- Frontend commit SHA: `5e54f28`
 - Date prepared: 2026-12-30
 - API contract version: v1 (`/api/v1`)
 - Known frontend dependencies: React 18, Vite 5, Tailwind CSS 3, Radix UI, Lucide icons (Three.js removed)
