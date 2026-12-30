@@ -274,7 +274,7 @@ export function BrassLighterIgnitionOverlay({ className = '' }: { className?: st
   return (
     <div
       data-testid="lighter-ignition-stage"
-      className={`relative w-full min-h-[250px] flex flex-col items-center justify-center py-6 px-4 overflow-hidden select-none ${className}`}
+      className={`relative w-full min-h-[380px] flex flex-col items-center justify-center py-10 px-4 overflow-visible select-none ${className}`}
     >
       {/* Warm flickering light halo filling the studio */}
       <div
@@ -339,11 +339,13 @@ export function BrassLighterIgnitionOverlay({ className = '' }: { className?: st
           </div>
         </div>
 
-        {/* Sweeping Brushed Chrome Zippo Flip Lighter (matched to uploaded photo, smaller than cigarette) */}
+        {/* Sweeping Brushed Chrome Zippo Flip Lighter (~75% of total cigarette length!) */}
         <div
-          className="relative -ml-5 mt-24 animate-lighter-sweep"
+          className="relative -ml-4 mt-28 animate-lighter-sweep"
+          style={{ transformOrigin: 'center center' }}
           aria-hidden="true"
         >
+          <div className="scale-[1.48] sm:scale-[1.58] origin-bottom-left relative">
           {/* Tall Teardrop Zippo Flame: electric blue base -> white-hot core -> warm amber tip */}
           <div className="absolute -top-[104px] left-[19px] w-10 h-20 animate-flame-flicker origin-bottom pointer-events-none z-20">
             <div
@@ -427,10 +429,11 @@ export function BrassLighterIgnitionOverlay({ className = '' }: { className?: st
             {/* Subtle vertical specular shoulder highlight */}
             <span className="pointer-events-none absolute left-[9px] inset-y-0 w-[6px] bg-gradient-to-r from-white/55 to-transparent" />
           </div>
+          </div>
         </div>
       </div>
 
-      <p className="relative z-10 mt-6 text-xs font-mono uppercase tracking-[0.22em] text-brand-gold-deep dark:text-brand-gold font-semibold animate-pulse">
+      <p className="relative z-10 mt-14 text-xs font-mono uppercase tracking-[0.22em] text-brand-gold-deep dark:text-brand-gold font-semibold animate-pulse">
         Striking flame &amp; lighting your thought...
       </p>
     </div>

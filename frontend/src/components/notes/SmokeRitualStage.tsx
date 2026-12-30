@@ -4,13 +4,23 @@ import {
   Loader2,
   AlertCircle,
   CircleDot,
+  Download,
+  FileText,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { CigaretteBurnBar } from './CigaretteBurnBar';
 import { FirstPersonHandCigarette } from './FirstPersonHandCigarette';
 import { SmokeRitualShowcase, type RitualPhase } from './SmokeRitualShowcase';
 import { getErrorMessage, type AutosaveStatus } from './utils';
 import { smokeSound } from '@/lib/audio/smoke-sound-engine';
+import { exportThoughtCardPng, exportSimpleWhiteDoc } from '@/lib/notes/export-thought-card';
 import type { Category, NoteWithRelations } from '@/lib/api/types';
 import type { UpdateNoteRequest } from '@/lib/api/dto';
 
@@ -287,6 +297,51 @@ export function ActiveRitualBanner({
               </option>
             ))}
           </select>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isAshing}
+                data-testid="live-export-thought-button"
+                title="Download page as white .doc or smoked .png"
+                className="h-8 px-2.5 rounded-xl bg-[#f4e8ce]/85 dark:bg-[#1a1009]/80 border-[#7c5328]/40 dark:border-brand-gold/30 text-[#2b1e12] dark:text-brand-gold-light text-xs font-mono gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Download</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 rounded-xl border-brand-gold/30">
+              <DropdownMenuItem
+                onClick={() => {
+                  smokeSound.playPaperRustle();
+                  exportSimpleWhiteDoc({ ...note, title, content });
+                }}
+                className="gap-2.5 text-xs cursor-pointer"
+              >
+                <FileText className="w-4 h-4 text-muted-foreground" />
+                <div className="flex flex-col">
+                  <span className="font-semibold">Simple White (.doc)</span>
+                  <span className="text-[10px] text-muted-foreground">Clean page &amp; text only</span>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  smokeSound.playPaperRustle();
+                  void exportThoughtCardPng({ ...note, title, content });
+                }}
+                className="gap-2.5 text-xs cursor-pointer"
+              >
+                <ImageIcon className="w-4 h-4 text-brand-gold-deep dark:text-brand-gold" />
+                <div className="flex flex-col">
+                  <span className="font-semibold">Smoked Page (.png)</span>
+                  <span className="text-[10px] text-muted-foreground">Exact torn antique page UI</span>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <Button
             type="button"

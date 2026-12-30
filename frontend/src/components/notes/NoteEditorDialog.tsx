@@ -15,6 +15,8 @@ import {
   Plus,
   X,
   Download,
+  FileText as DocFileIcon,
+  Image as ImageFileIcon,
 } from 'lucide-react';
 import {
   Dialog,
@@ -23,13 +25,19 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import type { Category, Tag, NoteWithRelations, ChecklistItem, NoteType } from '@/lib/api/types';
 import type { UpdateNoteRequest } from '@/lib/api/dto';
 import { ChecklistEditor } from './ChecklistEditor';
 import { type AutosaveStatus, formatRelativeTime, getErrorMessage } from './utils';
 import { smokeSound } from '@/lib/audio/smoke-sound-engine';
-import { exportThoughtCardPng } from '@/lib/notes/export-thought-card';
+import { exportThoughtCardPng, exportSimpleWhiteDoc } from '@/lib/notes/export-thought-card';
 
 export interface NoteEditorDialogProps {
   note: NoteWithRelations | null;
@@ -751,29 +759,55 @@ export function NoteEditorDialog({
           </div>
         </div>
 
-        {/* Footer Status, Export Card & Close */}
+        {/* Footer Status, Export Card Menu & Close */}
         <div className="px-6 py-3 border-t border-border/70 bg-muted/20 flex items-center justify-between gap-3">
           {renderAutosaveIndicator()}
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                smokeSound.playPaperRustle();
-                void exportThoughtCardPng({
-                  ...note,
-                  title,
-                  content,
-                });
-              }}
-              data-testid="export-thought-card-button"
-              title="Download shareable Noir Thought Card (PNG)"
-              className="rounded-xl h-8 px-3 text-xs font-mono gap-1.5 text-brand-gold-deep dark:text-brand-gold hover:bg-brand-gold/10"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Thought Card</span>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  data-testid="export-thought-card-button"
+                  title="Download Thought Card"
+                  className="rounded-xl h-8 px-3 text-xs font-mono gap-1.5 text-brand-gold-deep dark:text-brand-gold hover:bg-brand-gold/10"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Download</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 rounded-xl border-brand-gold/30">
+                <DropdownMenuItem
+                  data-testid="export-white-doc-item"
+                  onClick={() => {
+                    smokeSound.playPaperRustle();
+                    exportSimpleWhiteDoc({ ...note, title, content });
+                  }}
+                  className="gap-2.5 text-xs cursor-pointer"
+                >
+                  <DocFileIcon className="w-4 h-4 text-muted-foreground" />
+                  <div className="flex flex-col">
+                    <span className="font-semibold">Simple White (.doc)</span>
+                    <span className="text-[10px] text-muted-foreground">Clean page &amp; text only</span>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="export-smoked-png-item"
+                  onClick={() => {
+                    smokeSound.playPaperRustle();
+                    void exportThoughtCardPng({ ...note, title, content });
+                  }}
+                  className="gap-2.5 text-xs cursor-pointer"
+                >
+                  <ImageFileIcon className="w-4 h-4 text-brand-gold-deep dark:text-brand-gold" />
+                  <div className="flex flex-col">
+                    <span className="font-semibold">Smoked Page (.png)</span>
+                    <span className="text-[10px] text-muted-foreground">Exact torn antique page UI</span>
+                  </div>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button
               type="button"
               variant="outline"
