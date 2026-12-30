@@ -15,37 +15,50 @@ export function BrandLogo({
 }: BrandLogoProps) {
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      {/* Brand Symbol SVG */}
+      {/* Gold Heritage Pack Emblem SVG */}
       <svg
         viewBox="0 0 40 40"
         width={size}
         height={size}
-        className="shrink-0 rounded-[10px] shadow-sm transition-transform duration-200"
+        className="shrink-0 rounded-[10px] shadow-md transition-transform duration-200 ring-1 ring-brand-gold/40"
         aria-hidden="true"
       >
-        <rect width="40" height="40" rx="11" fill="#212121" />
+        <defs>
+          <linearGradient id="tws-gold-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#E6C785" />
+            <stop offset="50%" stopColor="#C8923A" />
+            <stop offset="100%" stopColor="#85581C" />
+          </linearGradient>
+        </defs>
+        <rect width="40" height="40" rx="10" fill="#1C1611" />
+        {/* Smoke wisp */}
         <path
-          d="M20.5 20C13 16.5 25.5 12.5 18.5 6.5"
+          d="M21 15C15.5 12 24.5 9 19.5 4.5"
           fill="none"
-          stroke="#9A9CA0"
-          strokeWidth="2.4"
+          stroke="#C8BDAE"
+          strokeWidth="1.9"
           strokeLinecap="round"
+          opacity="0.85"
         />
-        <rect x="9" y="24" width="22" height="8" rx="4" fill="#F2F3F4" />
-        <rect x="21" y="24" width="10" height="8" rx="4" fill="#F48037" />
+        {/* Rolled ivory stick emerging from gold pack */}
+        <rect x="17" y="13" width="6" height="14" rx="2" fill="#F4EFE4" />
+        <rect x="17" y="13" width="6" height="5" rx="1.5" fill="#DD9534" />
+        {/* Gold flip-top collar & base */}
+        <rect x="9" y="23" width="22" height="12" rx="3" fill="url(#tws-gold-grad)" />
+        <rect x="9" y="27" width="22" height="2.6" fill="#9E1F1E" />
       </svg>
 
       {/* Typography */}
       {showText && !isCollapsed && (
         <div className="flex flex-col min-w-0">
-          <div className="flex items-baseline">
-            <span className="font-sans font-bold text-base sm:text-lg tracking-tight text-foreground truncate">
-              Thoughts<span className="text-brand-orange font-normal"> with</span> Smoke
+          <div className="flex items-baseline gap-1">
+            <span className="font-serif font-bold text-lg sm:text-xl tracking-wide text-foreground truncate leading-none">
+              Thoughts <span className="italic font-semibold text-brand-gold-deep dark:text-brand-gold">with</span> Smoke
             </span>
           </div>
           {showTagline && (
-            <span className="text-xs text-muted-foreground font-sans font-normal truncate">
-              Where Thoughts Take Shape.
+            <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-[0.14em] truncate mt-1">
+              Where Thoughts Take Shape
             </span>
           )}
         </div>

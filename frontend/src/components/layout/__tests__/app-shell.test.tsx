@@ -64,17 +64,19 @@ describe('AppShell & Brand System Layout Suite', () => {
     expect(screen.getByText('Demo Persona')).toBeInTheDocument();
   });
 
-  it('renders sidebar New Note buttons as visibly disabled shell preview for Task A.3.3', () => {
-    renderWithProviders(<AppShell />);
+  it('renders enabled sidebar New Note buttons and triggers onNewNote', () => {
+    const handleNewNote = vi.fn();
+    renderWithProviders(<AppShell onNewNote={handleNewNote} />);
 
     const desktopNewNote = screen.getByTestId('sidebar-new-note-desktop');
-    expect(desktopNewNote).toBeDisabled();
-    expect(desktopNewNote).toHaveTextContent('New note (A.3.3)');
-    expect(desktopNewNote).toHaveAttribute('title', 'Note creation arrives in Task A.3.3');
+    expect(desktopNewNote).toBeEnabled();
+    expect(desktopNewNote).toHaveTextContent('New note');
+    fireEvent.click(desktopNewNote);
+    expect(handleNewNote).toHaveBeenCalledTimes(1);
 
     const tabletNewNote = screen.getByTestId('sidebar-new-note-tablet');
-    expect(tabletNewNote).toBeDisabled();
-    expect(tabletNewNote).toHaveAttribute('aria-label', 'New note (Arriving in Task A.3.3)');
+    expect(tabletNewNote).toBeEnabled();
+    expect(tabletNewNote).toHaveAttribute('aria-label', 'New note');
   });
 });
 
@@ -91,7 +93,7 @@ describe('TopBar Keyboard Shortcut & Search UI Suite', () => {
     );
 
     const searchInput = screen.getByTestId('topbar-search-input');
-    expect(searchInput).toHaveAttribute('placeholder', 'Search notes... (Arriving in Task A.3.5)');
+    expect(searchInput).toHaveAttribute('placeholder', 'Search notes...');
 
     fireEvent.change(searchInput, { target: { value: 'FastAPI' } });
     expect(handleSearch).toHaveBeenCalledWith('FastAPI');
@@ -248,25 +250,27 @@ describe('Mobile Navigation & Accessibility Suite', () => {
     });
   });
 
-  it('renders mobile New Note button as visibly disabled shell preview for Task A.3.3', () => {
-    renderWithProviders(<AppShell />);
+  it('renders enabled mobile New Note button and invokes onNewNote', () => {
+    const handleNewNote = vi.fn();
+    renderWithProviders(<AppShell onNewNote={handleNewNote} />);
 
     const menuTrigger = screen.getByTestId('mobile-menu-trigger');
     fireEvent.click(menuTrigger);
 
     const mobileNewNote = screen.getByTestId('mobile-new-note');
-    expect(mobileNewNote).toBeDisabled();
-    expect(mobileNewNote).toHaveTextContent('New note (Arrives in A.3.3)');
-    expect(mobileNewNote).toHaveAttribute('title', 'Note creation arrives in Task A.3.3');
+    expect(mobileNewNote).toBeEnabled();
+    expect(mobileNewNote).toHaveTextContent('New note');
+    fireEvent.click(mobileNewNote);
+    expect(handleNewNote).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('App Demonstration Content & Shell Boundaries Suite', () => {
+describe('App Live Notes Workspace Suite', () => {
   beforeEach(() => {
     window.location.hash = '';
   });
 
-  it('renders dashboard workspace with static demo cards and clear demo labels', async () => {
+  it('renders dashboard workspace backed by real ApiClient seed notes', async () => {
     render(
       <TooltipProvider delayDuration={0}>
         <App />
@@ -274,16 +278,12 @@ describe('App Demonstration Content & Shell Boundaries Suite', () => {
     );
 
     expect(await screen.findByTestId('dashboard-workspace')).toBeInTheDocument();
-    expect(screen.getByText('Demo Shell Preview')).toBeInTheDocument();
-    expect(screen.getByTestId('pinned-notes-grid')).toBeInTheDocument();
+    expect(await screen.findByTestId('pinned-notes-grid')).toBeInTheDocument();
     expect(screen.getByTestId('other-notes-grid')).toBeInTheDocument();
-
-    // Verify demo card labels
-    const demoCardTags = screen.getAllByText('Demo Card');
-    expect(demoCardTags.length).toBeGreaterThan(0);
+    expect(screen.queryByText('Demo Shell Preview')).not.toBeInTheDocument();
   });
 
-  it('renders quick-note capture bar as visibly disabled future feature for Task A.3.3', async () => {
+  it('renders enabled quick-note capture bar', async () => {
     render(
       <TooltipProvider delayDuration={0}>
         <App />
@@ -293,28 +293,22 @@ describe('App Demonstration Content & Shell Boundaries Suite', () => {
     const quickInput = await screen.findByTestId('quick-note-input');
     const quickSubmit = screen.getByTestId('quick-note-submit');
 
-    expect(quickInput).toBeDisabled();
-    expect(quickInput).toHaveAttribute(
-      'placeholder',
-      'Quick note capture arriving in Task A.3.3...'
-    );
-    expect(quickSubmit).toBeDisabled();
-    expect(quickSubmit).toHaveTextContent('Task A.3.3');
+    expect(quickInput).toBeEnabled();
+    expect(quickSubmit).toBeEnabled();
   });
 
-  it('displays search shell status notice when search query is typed without mutating cards', async () => {
+  it('filters notes live when search query is entered', async () => {
     render(
       <TooltipProvider delayDuration={0}>
         <App />
       </TooltipProvider>
     );
 
-    const searchInput = await screen.findByTestId('topbar-search-input');
-    fireEvent.change(searchInput, { target: { value: 'FastAPI' } });
+    await screen.findByTestId('pinned-notes-grid');
+    const searchInput = screen.getByTestId('topbar-search-input');
+    fireEvent.change(searchInput, { target: { value: 'nonexistent-xyz-term-999' } });
 
-    const statusNotice = screen.getByTestId('search-status-notice');
-    expect(statusNotice).toBeInTheDocument();
-    expect(statusNotice).toHaveTextContent('Search query: "FastAPI"');
-    expect(statusNotice).toHaveTextContent('Note search filtering arrives in Task A.3.5');
+    expect(await screen.findByTestId('notes-empty-state')).toBeInTheDocument();
+    expect(screen.getByText('No matching notes')).toBeInTheDocument();
   });
 });

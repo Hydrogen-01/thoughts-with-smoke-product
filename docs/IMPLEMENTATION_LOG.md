@@ -109,3 +109,54 @@ Tracks milestone execution, completed tasks, verification outcomes, and next act
   - `git diff --check`: Passed with 0 formatting/whitespace issues.
 * **Next Action:**
   - Task A.2.4 formally approved. Complete milestone closure review and await staging/commit authorization.
+
+
+---
+
+## Stage A.3 — Live Notes Workspace & Gold Flake Reserve UI
+* **Status:** Completed
+* **Date:** 2026-12-30
+* **Scope Completed:**
+  - Replaced static demo cards in `frontend/src/App.tsx` with the live `NotesWorkspace` backed by `ApiClient`.
+  - Implemented `QuickNoteBar`, `NoteCard` (grid/list + quick actions), `NoteEditorDialog` (debounced single-flight autosave with `unsaved`/`saving`/`saved`/`error` + retry), `ChecklistEditor` (add/edit/toggle/reorder/delete), `ConfirmDeleteDialog`, and `OrganizationDialogs` (categories & labels CRUD).
+  - Enabled live search, sidebar/drawer category & tag filters, active filter pills, loading skeletons, error recovery banners, deep-linking (`#/notes/:id`), and keyset pagination Load More.
+  - Added Email, Google OAuth, and Phone OTP sign-in flows to `LoginForm`.
+  - Applied the **Gold Flake Reserve** dark bento design system (espresso-mahogany obsidian `#18100C`, warm surface `#241913`, honey-cork amber `#E09B38`, brushed gold `#D4A55A`, ribbed ivory `#F4EFE4`, heritage crimson `#A62422`) with calibrated light-mode contrast (`#7A4E14` deep gold, `#554538` muted ink on warm parchment), subtle film-grain atmosphere, `CigaretteBurnBar` (physically shrinks as you write, SVG smoke curl, permanent stub-out into ashtray), `PackStatsRing`, and right `AshtrayRail`.
+  - Added `frontend/src/components/notes/__tests__/notes-workspace.test.tsx`.
+
+---
+
+## Stage B — FastAPI Backend & Database Migrations
+* **Status:** Completed
+* **Date:** 2026-12-30
+* **Scope Completed:**
+  - Scaffolded `backend/` with FastAPI, Pydantic v2, SQLAlchemy 2.x async, `asyncpg`, Alembic, PyJWT (`cryptography`), and `uv`-managed Python 3.12 virtualenv (`backend/.venv`).
+  - Implemented `app/core/config.py` (production wildcard CORS guard), `app/core/errors.py` (typed JSON error envelope matching frontend `ApiError`), `app/core/pagination.py` (`{ t, id }` Base64 keyset cursor), and `app/core/security.py` (async TTL-cached Supabase JWKS verifier for `RS256`/`ES256`/`EdDSA`, optional `HS256` fallback via `SUPABASE_JWT_SECRET`).
+  - Created SQLAlchemy models (`Category`, `Tag`, `Note`, `NoteTag`, `ChecklistItem`) with UUID PKs, UTC timestamps, FK constraints & indexes, composite indexes, and initial Alembic migration `0001_initial_schema` (including Postgres partial index `ix_notes_owner_active_updated`).
+  - Implemented repositories (using `selectinload`), business services (strict ownership returning `404` on foreign resources), and `/api/v1` REST routers plus `GET /health`.
+  - Added `pytest` suite (`test_health`, `test_auth`, `test_notes`, `test_organization`, `test_checklist`, `test_isolation`).
+* **Verification Results:**
+  - `pytest -v`: 15/15 passed.
+  - `ruff check app tests`: All checks passed.
+  - `alembic upgrade head --sql` (PostgreSQL dialect): Valid DDL generated.
+
+---
+
+## Stage C — HTTP & Supabase Auth Integration
+* **Status:** Completed
+* **Date:** 2026-12-30
+* **Scope Completed:**
+  - Implemented `HttpApiAdapter` and `HttpHealthClient` under `frontend/src/lib/api/` matching all `/api/v1` routes, Bearer JWT auth, `category_id=null`, `204 No Content`, and error mapping.
+  - Implemented `SupabaseAuthClient` under `frontend/src/lib/auth/` targeting Supabase GoTrue REST (`/auth/v1`) with session persistence, automatic token refresh, and email-confirmation signup semantics.
+  - Added `frontend/src/lib/config/runtime-config.ts` to switch cleanly between mock mode (default / Track B) and live Supabase + FastAPI mode via env vars.
+  - Updated `api-client.factory.ts` and `auth-client.factory.ts` while preserving unsupported-mode error guards when required config is omitted.
+  - Added `http-api-adapter.test.ts` and `supabase-auth-client.test.ts`.
+
+---
+
+## Stage D — Cleanup, QA Verification & Track B Handoff Prep
+* **Status:** Completed
+* **Date:** 2026-12-30
+* **Scope Completed:**
+  - Removed unused experimental Three.js files (`GoldFlakePack.tsx`, `GoldFlakePack3D.tsx`, `pack-textures.ts`) and uninstalled `three` / `@types/three`.
+  - Updated `docs/IMPLEMENTATION_LOG.md`, `docs/SETUP_FROM_ZERO.md`, and `docs/TRACK_B_HANDOFF.md`.

@@ -8,6 +8,8 @@ export * from './errors';
 export * from './client.interface';
 export * from './mock-api-adapter';
 export * from './mock-health-client';
+export * from './http-api-adapter';
+export * from './http-health-client';
 export * from './api-client.factory';
 export * from './api-provider';
 

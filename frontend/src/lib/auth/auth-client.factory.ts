@@ -7,17 +7,22 @@
 
 import type { AuthClient } from './auth-client.interface';
 import { MockAuthClient } from './mock-auth-client';
+import { SupabaseAuthClient } from './supabase-auth-client';
 import type { StorageDriver } from '../api/storage/storage-driver.interface';
 
 export class UnsupportedAuthModeError extends Error {
   constructor(mode: string) {
-    super(`Unsupported auth mode: '${mode}'. Only 'mock' auth mode is currently supported in MVP.`);
+    super(
+      `Unsupported auth mode: '${mode}'. Provide 'supabaseUrl' and 'supabaseAnonKey' for 'supabase' mode, or use 'mock' mode.`
+    );
     this.name = 'UnsupportedAuthModeError';
   }
 }
 
 export interface AuthClientConfig {
   mode?: 'mock' | 'supabase';
+  supabaseUrl?: string;
+  supabaseAnonKey?: string;
   storageDriver?: StorageDriver;
   defaultUserId?: string;
   requireEmailConfirmation?: boolean;
@@ -41,7 +46,14 @@ const authClientTrie: TrieLevel0 = new Map();
 export function createAuthClient(config?: AuthClientConfig): AuthClient {
   const mode = config?.mode ?? 'mock';
   if (mode === 'supabase') {
-    throw new UnsupportedAuthModeError(mode);
+    if (!config?.supabaseUrl || !config?.supabaseAnonKey) {
+      throw new UnsupportedAuthModeError(mode);
+    }
+    return new SupabaseAuthClient({
+      supabaseUrl: config.supabaseUrl,
+      supabaseAnonKey: config.supabaseAnonKey,
+      driver: config.storageDriver,
+    });
   }
   if (mode !== 'mock') {
     throw new UnsupportedAuthModeError(mode);
@@ -57,14 +69,18 @@ export function createAuthClient(config?: AuthClientConfig): AuthClient {
 export function getAuthClient(config?: AuthClientConfig): AuthClient {
   const mode = config?.mode ?? 'mock';
   if (mode === 'supabase') {
-    throw new UnsupportedAuthModeError(mode);
-  }
-  if (mode !== 'mock') {
+    if (!config?.supabaseUrl || !config?.supabaseAnonKey) {
+      throw new UnsupportedAuthModeError(mode);
+    }
+  } else if (mode !== 'mock') {
     throw new UnsupportedAuthModeError(mode);
   }
 
   const storageKey: StorageDriver | symbol = config?.storageDriver ?? AUTH_DEFAULT_STORAGE_SENTINEL;
-  const userKey: string | symbol = config?.defaultUserId ?? AUTH_DEFAULT_USER_SENTINEL;
+  const userKey: string | symbol =
+    mode === 'supabase'
+      ? `${config?.supabaseUrl ?? ''}`
+      : (config?.defaultUserId ?? AUTH_DEFAULT_USER_SENTINEL);
   const emailConfirmationKey: boolean = config?.requireEmailConfirmation ?? false;
 
   let l1 = authClientTrie.get(mode);

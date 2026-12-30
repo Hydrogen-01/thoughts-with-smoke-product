@@ -7,6 +7,7 @@
 
 import type { ApiClient } from './client.interface';
 import { MockApiAdapter } from './mock-api-adapter';
+import { HttpApiAdapter } from './http-api-adapter';
 import { MockDatabase } from './storage/mock-database';
 import type { StorageDriver } from './storage/storage-driver.interface';
 import type { AuthClient } from '../auth/auth-client.interface';
@@ -17,13 +18,17 @@ import {
 
 export class UnsupportedApiModeError extends Error {
   constructor(mode: string) {
-    super(`Unsupported api mode: '${mode}'. Only 'mock' api mode is currently supported in MVP.`);
+    super(
+      `Unsupported api mode: '${mode}'. Provide 'baseUrl' when using 'http' mode, or use 'mock' mode.`
+    );
     this.name = 'UnsupportedApiModeError';
   }
 }
 
 export interface ApiClientConfig {
   mode?: 'mock' | 'http';
+  baseUrl?: string;
+  apiPrefix?: string;
   database?: MockDatabase;
   storageDriver?: StorageDriver;
   authClient?: AuthClient;
@@ -57,7 +62,15 @@ registerAuthClientCacheResetListener(() => {
 export function createApiClient(config?: ApiClientConfig): ApiClient {
   const mode = config?.mode ?? 'mock';
   if (mode === 'http') {
-    throw new UnsupportedApiModeError(mode);
+    if (!config?.baseUrl) {
+      throw new UnsupportedApiModeError(mode);
+    }
+    const effectiveAuthClient = config.authClient ?? getAuthClient();
+    return new HttpApiAdapter({
+      baseUrl: config.baseUrl,
+      apiPrefix: config.apiPrefix,
+      authClient: effectiveAuthClient,
+    });
   }
   if (mode !== 'mock') {
     throw new UnsupportedApiModeError(mode);
@@ -77,7 +90,41 @@ export function createApiClient(config?: ApiClientConfig): ApiClient {
 export function getApiClient(config?: ApiClientConfig): ApiClient {
   const mode = config?.mode ?? 'mock';
   if (mode === 'http') {
-    throw new UnsupportedApiModeError(mode);
+    if (!config?.baseUrl) {
+      throw new UnsupportedApiModeError(mode);
+    }
+    const effectiveAuthClient = config.authClient ?? getAuthClient();
+    const dbKey = `${config.baseUrl.replace(/\/+$/, '')}${config.apiPrefix ?? '/api/v1'}`;
+    let l1 = apiClientTrie.get(mode);
+    if (!l1) {
+      l1 = new Map();
+      apiClientTrie.set(mode, l1);
+    }
+    let l2 = l1.get(dbKey as unknown as symbol);
+    if (!l2) {
+      l2 = new Map();
+      l1.set(dbKey as unknown as symbol, l2);
+    }
+    let l3 = l2.get(UNUSED_STORAGE_SENTINEL);
+    if (!l3) {
+      l3 = new Map();
+      l2.set(UNUSED_STORAGE_SENTINEL, l3);
+    }
+    let l4 = l3.get(effectiveAuthClient);
+    if (!l4) {
+      l4 = new Map();
+      l3.set(effectiveAuthClient, l4);
+    }
+    let client = l4.get(0);
+    if (!client) {
+      client = new HttpApiAdapter({
+        baseUrl: config.baseUrl,
+        apiPrefix: config.apiPrefix,
+        authClient: effectiveAuthClient,
+      });
+      l4.set(0, client);
+    }
+    return client;
   }
   if (mode !== 'mock') {
     throw new UnsupportedApiModeError(mode);

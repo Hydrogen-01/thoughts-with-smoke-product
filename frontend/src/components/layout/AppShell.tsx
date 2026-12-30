@@ -3,6 +3,7 @@ import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { MobileDrawer } from './MobileDrawer';
 import { SmokeBackground } from '../brand/SmokeBackground';
+import type { Category, Tag } from '@/lib/api/types';
 
 export interface AppShellProps {
   children?: ReactNode;
@@ -11,6 +12,14 @@ export interface AppShellProps {
   onNewNote?: () => void;
   viewMode?: 'grid' | 'list';
   onViewModeChange?: (mode: 'grid' | 'list') => void;
+  categories?: Category[];
+  tags?: Tag[];
+  selectedCategoryId?: string | null;
+  selectedTagId?: string | null;
+  onSelectCategory?: (categoryId: string | null) => void;
+  onSelectTag?: (tagId: string | null) => void;
+  onManageCategories?: () => void;
+  onManageTags?: () => void;
 }
 
 export function AppShell({
@@ -20,6 +29,14 @@ export function AppShell({
   onNewNote,
   viewMode = 'grid',
   onViewModeChange,
+  categories,
+  tags,
+  selectedCategoryId,
+  selectedTagId,
+  onSelectCategory,
+  onSelectTag,
+  onManageCategories,
+  onManageTags,
 }: AppShellProps) {
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
@@ -30,7 +47,17 @@ export function AppShell({
       <SmokeBackground />
 
       {/* Desktop / Tablet Sidebar */}
-      <Sidebar onNewNote={onNewNote} />
+      <Sidebar
+        onNewNote={onNewNote}
+        categories={categories}
+        tags={tags}
+        selectedCategoryId={selectedCategoryId}
+        selectedTagId={selectedTagId}
+        onSelectCategory={onSelectCategory}
+        onSelectTag={onSelectTag}
+        onManageCategories={onManageCategories}
+        onManageTags={onManageTags}
+      />
 
       {/* Mobile Drawer */}
       <MobileDrawer
@@ -38,6 +65,14 @@ export function AppShell({
         onClose={() => setIsMobileDrawerOpen(false)}
         onNewNote={onNewNote}
         triggerRef={menuTriggerRef}
+        categories={categories}
+        tags={tags}
+        selectedCategoryId={selectedCategoryId}
+        selectedTagId={selectedTagId}
+        onSelectCategory={onSelectCategory}
+        onSelectTag={onSelectTag}
+        onManageCategories={onManageCategories}
+        onManageTags={onManageTags}
       />
 
       {/* Main Content Column */}

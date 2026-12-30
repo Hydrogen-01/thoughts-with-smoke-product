@@ -61,3 +61,51 @@ The agent should provide exact install/run commands after scaffolding. Typical d
 - Never commit `.env`.
 - Do not expose Supabase service-role keys to the browser.
 - Confirm Git status before every push.
+
+
+---
+
+## 7. Run Locally (After Track A Build)
+
+### Frontend (Mock Mode — works out of the box)
+```bash
+cd frontend
+npm install
+npm run dev
+# Opens at http://localhost:5173/
+```
+Demo login accounts in mock mode:
+- `elena@thoughtswithsmoke.dev` / `password123`
+- `marcus@thoughtswithsmoke.dev` / `password123`
+- Phone OTP demo code: `123456`
+
+### Backend (FastAPI + Python 3.12 via `uv`)
+```bash
+cd backend
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e ".[dev]"
+cp .env.example .env  # fill in DATABASE_URL and SUPABASE_URL
+.venv/bin/alembic upgrade head
+.venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+### Switch Frontend to Live Supabase + FastAPI
+```bash
+cd frontend
+cp .env.example .env
+# Set:
+#   VITE_USE_MOCK_API=false
+#   VITE_API_BASE_URL=http://localhost:8000
+#   VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+#   VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_OR_PUBLISHABLE_KEY
+npm run dev
+```
+
+### Run Tests & Checks
+```bash
+# Frontend
+cd frontend && npm run lint && npm test && npm run build
+
+# Backend
+cd backend && .venv/bin/pytest -v && .venv/bin/ruff check app tests
+```

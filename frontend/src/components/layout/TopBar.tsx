@@ -83,7 +83,7 @@ export function TopBar({
 
   return (
     <header
-      className={`h-[72px] sticky top-0 z-20 border-b border-border bg-background/80 dark:bg-background/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4 select-none ${className}`}
+      className={`h-[72px] sticky top-0 z-20 border-b border-brand-gold/20 bg-background/45 dark:bg-background/35 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between gap-4 select-none ${className}`}
       data-testid="app-topbar"
     >
       {/* Mobile Branding & Drawer Trigger */}
@@ -111,9 +111,8 @@ export function TopBar({
             type="text"
             value={localQuery}
             onChange={handleChange}
-            placeholder="Search notes... (Arriving in Task A.3.5)"
+            placeholder="Search notes..."
             aria-label="Search notes"
-            title="Search interface shell preview — search filtering arrives in Task A.3.5"
             data-testid="topbar-search-input"
             className="w-full h-10 pl-10 pr-12 rounded-xl bg-card dark:bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange transition-all shadow-xs"
           />

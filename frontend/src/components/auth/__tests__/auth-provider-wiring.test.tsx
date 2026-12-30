@@ -45,8 +45,7 @@ describe('Root Auth Provider Wiring Integration Suite', () => {
 
     // 4. Notes workspace renders via return target (#/notes)
     expect(await screen.findByTestId('dashboard-workspace')).toBeInTheDocument();
-    expect(screen.getByText('Demo Shell Preview')).toBeInTheDocument();
-    expect(screen.getByTestId('pinned-notes-grid')).toBeInTheDocument();
+    expect(await screen.findByTestId('pinned-notes-grid')).toBeInTheDocument();
 
     // 5. Open user profile menu in TopBar and trigger Sign Out
     const profileTriggers = screen.getAllByTestId('user-menu-trigger-compact');
