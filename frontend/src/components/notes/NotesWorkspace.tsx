@@ -35,7 +35,7 @@ import { CigaretteBurnBar } from './CigaretteBurnBar';
 import { formatRelativeTime } from './utils';
 import { smokeSound } from '@/lib/audio/smoke-sound-engine';
 
-const PACK_CAPACITY = 6;
+const PACK_CAPACITY = 10;
 const PACK_STORAGE_PREFIX = 'thoughts-with-smoke:pack-state:v1:';
 
 function readStoredSmokedCount(userId: string | undefined): number {

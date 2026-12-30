@@ -112,15 +112,16 @@ export function ActiveRitualBanner({
     return () => window.clearInterval(id);
   }, [note?.id, phase]);
 
-  // Responsive burn % driven by characters typed + subtle idle smolder
-  // Even 1 short sentence visibly shrinks the paper shorter!
+  // Responsive burn % driven by words & characters typed + subtle idle smolder
+  // Starts at 0% full-length cigarette and smoothly shrinks word-by-word in lockstep with hand & bar!
   const wordCount = content.trim().length > 0 ? content.trim().split(/\s+/).length : 0;
   const charCount = (title.trim() + ' ' + content.trim()).trim().length;
-  const typingBurn = Math.min(88, Math.round((1 - Math.exp(-charCount / 110)) * 90));
+  const typingBurn =
+    charCount === 0 ? 0 : Math.min(88, Math.round((1 - Math.exp(-charCount / 110)) * 90));
   const burnPercent = note
     ? isAshing
       ? 100
-      : Math.min(94, Math.max(6, Math.round(typingBurn + idleBurn)))
+      : Math.min(94, Math.max(0, Math.round(typingBurn + idleBurn)))
     : 0;
 
   const triggerSmokeDrag = useCallback(() => {

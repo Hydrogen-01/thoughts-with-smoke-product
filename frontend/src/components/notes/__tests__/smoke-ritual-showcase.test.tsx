@@ -81,7 +81,7 @@ describe('Pure Full-Screen Cigarette & Ashtray Gateway', () => {
     setupWorkspace();
 
     const box = await screen.findByTestId('cigarette-box-trigger');
-    expect(box).toHaveAttribute('aria-label', expect.stringContaining('6 of 6 remaining'));
+    expect(box).toHaveAttribute('aria-label', expect.stringContaining('10 of 10 remaining'));
 
     fireEvent.click(box);
 
@@ -129,7 +129,7 @@ describe('Pure Full-Screen Cigarette & Ashtray Gateway', () => {
 
     expect(screen.getByTestId('cigarette-box-trigger')).toHaveAttribute(
       'aria-label',
-      expect.stringContaining('5 of 6 remaining')
+      expect.stringContaining('9 of 10 remaining')
     );
   });
 });

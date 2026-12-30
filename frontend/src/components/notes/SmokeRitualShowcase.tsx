@@ -18,12 +18,18 @@ export interface SmokeRitualShowcaseProps {
 }
 
 const STICK_SLOTS = [
-  { offsetX: -48, heightPct: 86, tilt: -2.2 },
-  { offsetX: -28, heightPct: 96, tilt: -1.1 },
-  { offsetX: -9, heightPct: 100, tilt: 0.2 },
-  { offsetX: 10, heightPct: 94, tilt: 1.0 },
-  { offsetX: 29, heightPct: 98, tilt: 2.1 },
-  { offsetX: 48, heightPct: 88, tilt: 3.1 },
+  // Back row (5 sticks tucked slightly higher behind the front row)
+  { offsetX: -48, heightPct: 92, tilt: -2.4, depth: 'back' },
+  { offsetX: -24, heightPct: 97, tilt: -1.1, depth: 'back' },
+  { offsetX: 0, heightPct: 100, tilt: 0.0, depth: 'back' },
+  { offsetX: 24, heightPct: 96, tilt: 1.0, depth: 'back' },
+  { offsetX: 48, heightPct: 91, tilt: 2.4, depth: 'back' },
+  // Front row (5 sticks nestled cleanly in front, peeking staggered above the bronze collar)
+  { offsetX: -42, heightPct: 86, tilt: -1.8, depth: 'front' },
+  { offsetX: -21, heightPct: 93, tilt: -0.7, depth: 'front' },
+  { offsetX: 1, heightPct: 98, tilt: 0.3, depth: 'front' },
+  { offsetX: 22, heightPct: 92, tilt: 1.2, depth: 'front' },
+  { offsetX: 43, heightPct: 85, tilt: 2.1, depth: 'front' },
 ];
 
 const BUTT_POSITIONS = [
@@ -56,7 +62,7 @@ export function CigarettePackVisual({
 }) {
   const [hovered, setHovered] = useState(false);
   const clampedFresh = Math.max(0, Math.min(packCapacity, freshLeft));
-  const leadStickIndex = clampedFresh > 0 ? Math.min(2, clampedFresh - 1) : -1;
+  const leadStickIndex = clampedFresh > 0 ? clampedFresh - 1 : -1;
 
   return (
     <button
@@ -141,12 +147,16 @@ export function CigarettePackVisual({
                 return (
                   <div
                     key={idx}
-                    className={`absolute bottom-0 w-[20px] origin-bottom transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      shouldRise ? 'animate-cig-pull-out z-30' : ''
+                    className={`absolute bottom-0 w-[19px] origin-bottom transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      shouldRise
+                        ? 'animate-cig-pull-out z-30'
+                        : slot.depth === 'front'
+                          ? 'z-20'
+                          : 'z-10 brightness-90'
                     }`}
                     style={{
                       height: `${Math.round((slot.heightPct / 100) * 196)}px`,
-                      left: `calc(50% + ${slot.offsetX}px - 10px)`,
+                      left: `calc(50% + ${slot.offsetX}px - 9.5px)`,
                       transform: shouldRise
                         ? undefined
                         : `translateY(${hoverLift}px) rotate(${slot.tilt}deg)`,
@@ -329,59 +339,93 @@ export function BrassLighterIgnitionOverlay({ className = '' }: { className?: st
           </div>
         </div>
 
-        {/* Sweeping Brushed Brass Flip Lighter (scaled larger, still smaller than cigarette) */}
+        {/* Sweeping Brushed Chrome Zippo Flip Lighter (matched to uploaded photo, smaller than cigarette) */}
         <div
-          className="relative -ml-4 mt-20 animate-lighter-sweep"
+          className="relative -ml-5 mt-24 animate-lighter-sweep"
           aria-hidden="true"
         >
-          {/* Multi-layered flickering flame */}
-          <div className="absolute -top-[74px] left-[29px] w-12 h-20 animate-flame-flicker origin-bottom pointer-events-none">
+          {/* Tall Teardrop Zippo Flame: electric blue base -> white-hot core -> warm amber tip */}
+          <div className="absolute -top-[104px] left-[19px] w-10 h-20 animate-flame-flicker origin-bottom pointer-events-none z-20">
             <div
-              className="absolute inset-0 rounded-full blur-[2px]"
+              className="absolute inset-0 blur-[1px]"
               style={{
-                borderRadius: '50% 50% 42% 42% / 74% 74% 26% 26%',
+                borderRadius: '50% 50% 42% 42% / 78% 78% 22% 22%',
                 background:
-                  'radial-gradient(ellipse at 50% 72%, #fff8d6 0%, #ffb627 36%, #ff5e00 68%, transparent 100%)',
+                  'linear-gradient(180deg, #ff7f11 0%, #ffc84a 26%, #fffdf0 58%, #2a6ef5 84%, #10328a 100%)',
+                boxShadow: '0 0 22px 6px rgba(255, 168, 52, 0.55), 0 0 12px 2px rgba(42, 110, 245, 0.35)',
               }}
             />
             <div
-              className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-8"
+              className="absolute bottom-[4px] left-1/2 -translate-x-1/2 w-[14px] h-[22px]"
               style={{
-                borderRadius: '50% 50% 45% 45% / 70% 70% 30% 30%',
-                background: 'linear-gradient(180deg, #fffdf0 0%, #60a5fa 85%)',
+                borderRadius: '50% 50% 46% 46% / 72% 72% 28% 28%',
+                background: 'linear-gradient(180deg, rgba(255,255,245,0.9) 0%, #2563eb 68%, #0c1f5c 100%)',
               }}
             />
           </div>
 
-          {/* Flint Sparks */}
+          {/* Flint Sparks bursting off the knurled wheel */}
           <span
-            className="absolute -top-7 left-5 w-2 h-2 rounded-full bg-[#fff1a8] shadow-[0_0_8px_#ff9d00] animate-spark"
-            style={{ '--sx': '-30px', '--sy': '-36px' } as CSSProperties}
+            className="absolute -top-10 left-8 w-1.5 h-1.5 rounded-full bg-[#fff3b0] shadow-[0_0_8px_#ff9d00] animate-spark"
+            style={{ '--sx': '-26px', '--sy': '-38px' } as CSSProperties}
           />
           <span
-            className="absolute -top-6 left-8 w-1.5 h-1.5 rounded-full bg-[#ffd166] shadow-[0_0_6px_#ff6b00] animate-spark"
-            style={{ '--sx': '22px', '--sy': '-42px', animationDelay: '60ms' } as CSSProperties}
+            className="absolute -top-9 left-11 w-1 h-1 rounded-full bg-[#ffd166] shadow-[0_0_6px_#ff6b00] animate-spark"
+            style={{ '--sx': '24px', '--sy': '-42px', animationDelay: '60ms' } as CSSProperties}
           />
           <span
-            className="absolute -top-5 left-7 w-1.5 h-1.5 rounded-full bg-[#ffffff] shadow-[0_0_8px_#ffb703] animate-spark"
-            style={{ '--sx': '-12px', '--sy': '-46px', animationDelay: '110ms' } as CSSProperties}
+            className="absolute -top-8 left-10 w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_#ffb703] animate-spark"
+            style={{ '--sx': '-10px', '--sy': '-48px', animationDelay: '110ms' } as CSSProperties}
           />
 
-          {/* Hinged open brass cap */}
+          {/* Hinged open brushed-chrome lid leaning left (matching photo!) */}
           <div
-            className="absolute -top-[36px] -left-[40px] w-9 h-12 rounded-t-md brass-lighter-body origin-bottom-right -rotate-[72deg] border border-[#f5dfa4]/45"
-          />
-
-          {/* Steel chimney wind guard */}
-          <div className="relative mx-auto w-9 h-7 rounded-t-sm bg-gradient-to-r from-[#575450] via-[#d2cdc5] to-[#4b4844] border border-white/25 flex items-center justify-around px-1.5">
-            <span className="w-1 h-3 rounded-full bg-black/65" />
-            <span className="w-1 h-3 rounded-full bg-black/65" />
-            <span className="w-1 h-3 rounded-full bg-black/65" />
+            className="absolute -top-[52px] -left-[34px] w-[30px] h-[52px] rounded-t-lg rounded-bl-[2px] chrome-zippo-body border border-white/55 origin-bottom-right -rotate-[12deg] shadow-[0_8px_18px_rgba(0,0,0,0.65)]"
+          >
+            {/* Inner metallic lid thickness rim */}
+            <span className="absolute right-0 inset-y-[2px] w-[3px] bg-gradient-to-b from-white/75 via-[#686d73] to-[#2c2f33]" />
           </div>
 
-          {/* Brass body casing */}
-          <div className="w-16 h-[76px] rounded-b-lg brass-lighter-body border border-[#f5dfa4]/45 flex items-center justify-center">
-            <span className="w-8 h-[1.5px] bg-[#3b2508]/35 rounded-full" />
+          {/* Hinge pin rivet connecting open lid to body */}
+          <span className="absolute -top-[9px] -left-[3px] w-3 h-3 rounded-full bg-gradient-to-br from-[#e2e6ea] to-[#585c62] border border-[#2d3034] flex items-center justify-center z-20">
+            <span className="w-1 h-1 rounded-full bg-[#2b2e33]" />
+          </span>
+
+          {/* Perforated Stainless-Steel Chimney Wind Guard with 8 iconic round vent holes */}
+          <div className="relative ml-[16px] w-[36px] h-[30px] rounded-t-[3px] chrome-zippo-body border border-white/45 flex flex-col justify-evenly py-1 px-1 z-10">
+            {/* Top row: 3 holes */}
+            <div className="flex justify-between px-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1a1c1f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1a1c1f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1a1c1f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]" />
+            </div>
+            {/* Middle row: 2 staggered holes */}
+            <div className="flex justify-around px-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1a1c1f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1a1c1f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]" />
+            </div>
+            {/* Bottom row: 3 holes */}
+            <div className="flex justify-between px-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1a1c1f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1a1c1f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1a1c1f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]" />
+            </div>
+
+            {/* Exposed knurled flint striker wheel + silver rivet on right side */}
+            <div className="absolute -right-[10px] top-[3px] w-[14px] h-[18px] rounded-full bg-[#24272b] border-[1.5px] border-dashed border-[#8a9096] flex items-center justify-center shadow-md">
+              <span className="w-2 h-2 rounded-full bg-gradient-to-br from-[#e6eaee] to-[#5d6268] border border-black/50" />
+            </div>
+          </div>
+
+          {/* Brass cam/flint screw cap glinting on flat insert deck */}
+          <span className="absolute right-[10px] top-[24px] w-2.5 h-1.5 rounded-t-[2px] bg-gradient-to-b from-[#f7df8f] via-[#c78f2e] to-[#7a5212] border border-[#5e3d0a]/60 z-10" />
+
+          {/* Brushed Satin Chrome Main Body */}
+          <div className="relative w-[72px] h-[74px] rounded-b-[10px] rounded-t-[2px] chrome-zippo-body border border-white/40 overflow-hidden">
+            {/* Crisp horizontal top seam bevel */}
+            <span className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#585c62] via-white/90 to-[#484c52]" />
+            {/* Subtle vertical specular shoulder highlight */}
+            <span className="pointer-events-none absolute left-[9px] inset-y-0 w-[6px] bg-gradient-to-r from-white/55 to-transparent" />
           </div>
         </div>
       </div>

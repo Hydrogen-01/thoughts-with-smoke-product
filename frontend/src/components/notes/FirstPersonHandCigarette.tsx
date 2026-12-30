@@ -23,21 +23,22 @@ export function FirstPersonHandCigarette({
   onTapAsh,
 }: FirstPersonHandCigaretteProps) {
   const clamped = Math.max(0, Math.min(100, burnPercent));
-  // Visible paper shaft shrinks straight down toward the fingers as you type
-  const paperHeightPx = Math.max(22, Math.round(138 * (1 - clamped * 0.84)));
+  // Initially full-length long cigarette (196px) -> shrinks smoothly word-by-word down to 20px bud!
+  const paperHeightPx = Math.max(20, Math.round(196 * (1 - clamped * 0.9)));
 
   return (
     <div
-      className={`pointer-events-none select-none relative w-[270px] h-[300px] ${
+      className={`pointer-events-none select-none relative w-[270px] h-[340px] ${
         isInhaling ? 'animate-hand-inhale' : 'animate-hand-sway'
       }`}
       aria-label="Left hand holding lit cigarette"
       data-testid="left-hand-cigarette"
+      data-burn-percent={Math.round(clamped)}
     >
       {/* LAYER 1 (z-10): Wrist, dorsal palm, ring/pinky, thumb & middle finger behind cigarette */}
       <svg
         viewBox="0 0 280 300"
-        className="absolute inset-0 w-full h-full overflow-visible drop-shadow-[0_24px_30px_rgba(0,0,0,0.72)] z-10"
+        className="absolute bottom-0 left-0 w-[270px] h-[300px] overflow-visible drop-shadow-[0_24px_30px_rgba(0,0,0,0.72)] z-10"
         aria-hidden="true"
       >
         <defs>
@@ -250,7 +251,7 @@ export function FirstPersonHandCigarette({
       {/* LAYER 3 (z-30): Arched FRONT Index Finger + Thumb tip gripping cigarette cleanly (matches photo!) */}
       <svg
         viewBox="0 0 280 300"
-        className="absolute inset-0 w-full h-full overflow-visible pointer-events-none z-30"
+        className="absolute bottom-0 left-0 w-[270px] h-[300px] overflow-visible pointer-events-none z-30"
         aria-hidden="true"
       >
         {/* Front arched index finger overlapping the lower cigarette shaft */}

@@ -297,6 +297,31 @@
       );
   }
 
+  .chrome-zippo-body {
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(255, 255, 255, 0.08) 1px,
+        rgba(0, 0, 0, 0.06) 1px,
+        rgba(0, 0, 0, 0.06) 2px
+      ),
+      linear-gradient(
+        90deg,
+        #575b60 0%,
+        #d8dce0 12%,
+        #f5f7f9 24%,
+        #b6bcc2 48%,
+        #8e949a 74%,
+        #c8cdd2 89%,
+        #4a4e53 100%
+      );
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.85),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.52),
+      0 20px 38px -10px rgba(0, 0, 0, 0.82);
+  }
+
   .brass-lighter-body {
     background:
       linear-gradient(
