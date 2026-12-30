@@ -14,6 +14,7 @@ import {
   CheckSquare,
   Plus,
   X,
+  Download,
 } from 'lucide-react';
 import {
   Dialog,
@@ -28,6 +29,7 @@ import type { UpdateNoteRequest } from '@/lib/api/dto';
 import { ChecklistEditor } from './ChecklistEditor';
 import { type AutosaveStatus, formatRelativeTime, getErrorMessage } from './utils';
 import { smokeSound } from '@/lib/audio/smoke-sound-engine';
+import { exportThoughtCardPng } from '@/lib/notes/export-thought-card';
 
 export interface NoteEditorDialogProps {
   note: NoteWithRelations | null;
@@ -749,19 +751,40 @@ export function NoteEditorDialog({
           </div>
         </div>
 
-        {/* Footer Status & Close */}
+        {/* Footer Status, Export Card & Close */}
         <div className="px-6 py-3 border-t border-border/70 bg-muted/20 flex items-center justify-between gap-3">
           {renderAutosaveIndicator()}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void handleClose()}
-            className="rounded-xl h-8 px-4 text-xs font-semibold"
-            data-testid="editor-close-button"
-          >
-            Done
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                smokeSound.playPaperRustle();
+                void exportThoughtCardPng({
+                  ...note,
+                  title,
+                  content,
+                });
+              }}
+              data-testid="export-thought-card-button"
+              title="Download shareable Noir Thought Card (PNG)"
+              className="rounded-xl h-8 px-3 text-xs font-mono gap-1.5 text-brand-gold-deep dark:text-brand-gold hover:bg-brand-gold/10"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Thought Card</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleClose()}
+              className="rounded-xl h-8 px-4 text-xs font-semibold"
+              data-testid="editor-close-button"
+            >
+              Done
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

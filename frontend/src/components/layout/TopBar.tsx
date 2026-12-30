@@ -8,8 +8,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { ThemeToggle } from '../theme/theme-toggle';
-import { BgmToggle } from '../brand/BgmToggle';
-import { SoundToggle } from '../brand/SoundToggle';
+import { AudioMixerPopover } from '../brand/AudioMixerPopover';
 import { BrandLogo } from '../brand/BrandLogo';
 import { UserProfileMenu } from '../auth/UserProfileMenu';
 
@@ -166,9 +165,8 @@ export function TopBar({
           </div>
         )}
 
-        {/* Detective BGM & Sound Effects Toggles */}
-        <BgmToggle />
-        <SoundToggle />
+        {/* Atmosphere Audio Mixer (Detective BGM, SFX & Midnight Rain) */}
+        <AudioMixerPopover />
 
         {/* Mobile Theme Toggle */}
         <div className="tablet:hidden">

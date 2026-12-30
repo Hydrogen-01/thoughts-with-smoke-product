@@ -99,9 +99,11 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
   const [ritualPhase, setRitualPhase] = useState<RitualPhase>('idle');
   const [smokedCount, setSmokedCount] = useState(() => readStoredSmokedCount(user?.id));
   const [activeBurnPercent, setActiveBurnPercent] = useState(0);
+  const [lastAshedNote, setLastAshedNote] = useState<NoteWithRelations | null>(null);
   const pullTimerRef = useRef<number | null>(null);
   const lightTimerRef = useRef<number | null>(null);
   const ashTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const isAshing = ritualPhase === 'ashing';
 
@@ -118,6 +120,7 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
       if (pullTimerRef.current !== null) window.clearTimeout(pullTimerRef.current);
       if (lightTimerRef.current !== null) window.clearTimeout(lightTimerRef.current);
       if (ashTimerRef.current !== null) window.clearTimeout(ashTimerRef.current);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
 
@@ -238,17 +241,24 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
   const handleFinishAndAsh = useCallback(() => {
     if (!litNote || ritualPhase !== 'lit') return;
     // Step 3: stub flies into the ashtray with ash puff, fading ember & sizzle/tap sound
+    const finishedNote = litNote;
     smokeSound.playAshStub();
     setRitualPhase('ashing');
     setActiveBurnPercent(100);
     setSmokedCount((c) => Math.min(PACK_CAPACITY, c + 1));
     setLitNote(null);
+    setLastAshedNote(finishedNote);
 
     if (ashTimerRef.current !== null) window.clearTimeout(ashTimerRef.current);
     ashTimerRef.current = window.setTimeout(() => {
       setRitualPhase('idle');
       setActiveBurnPercent(0);
     }, 950);
+
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setLastAshedNote(null);
+    }, 5200);
   }, [litNote, ritualPhase]);
 
   const handleQuickCreate = useCallback(
@@ -853,6 +863,39 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
         onCreateTag={workspace.createTag}
         onDeleteTag={handleDeleteTag}
       />
+
+      {/* Post-Ash Confirmation Toast */}
+      {lastAshedNote && (
+        <div
+          role="status"
+          data-testid="post-ash-toast"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-brand-gold/40 bg-popover/95 backdrop-blur-xl shadow-2xl text-xs animate-scale-in"
+        >
+          <CircleDot className="w-4 h-4 text-brand-gold-deep dark:text-brand-gold shrink-0" />
+          <span className="text-foreground font-medium truncate max-w-[200px] sm:max-w-[280px]">
+            Ashed &amp; saved in the tray
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const target = lastAshedNote;
+              setLastAshedNote(null);
+              handleOpenNote(target);
+            }}
+            className="font-mono font-semibold text-brand-gold-deep dark:text-brand-gold hover:underline shrink-0"
+          >
+            Open
+          </button>
+          <button
+            type="button"
+            onClick={() => setLastAshedNote(null)}
+            aria-label="Dismiss notification"
+            className="p-0.5 text-muted-foreground hover:text-foreground shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
     </AppShell>
   );
 }

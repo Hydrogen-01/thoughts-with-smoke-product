@@ -114,13 +114,14 @@ describe('Pure Full-Screen Cigarette & Ashtray Gateway', () => {
     const burnBarAfter = Number(screen.getAllByTestId('cigarette-burn-bar')[0].getAttribute('data-burn-percent'));
     expect(burnBarAfter).toBeGreaterThan(burnBarBefore + 30);
 
-    // Phase 4: Finish & Ash permanently decrements remaining fresh cigarettes
+    // Phase 4: Finish & Ash permanently decrements remaining fresh cigarettes & shows post-ash toast
     fireEvent.click(screen.getByTestId('finish-and-ash-button'));
 
     await act(async () => {
       vi.advanceTimersByTime(100);
     });
     expect(screen.getByText('Stubbing out into the ashtray...')).toBeInTheDocument();
+    expect(screen.getByTestId('post-ash-toast')).toBeInTheDocument();
 
     await act(async () => {
       vi.advanceTimersByTime(950);

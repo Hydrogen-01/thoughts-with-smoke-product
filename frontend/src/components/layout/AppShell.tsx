@@ -44,7 +44,7 @@ export function AppShell({
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <div className="relative min-h-screen flex bg-background text-foreground antialiased selection:bg-brand-orange/20 selection:text-foreground">
+    <div className="relative min-h-screen flex overflow-x-clip bg-background text-foreground antialiased selection:bg-brand-orange/20 selection:text-foreground">
       {/* Restrained Smoke-inspired Background */}
       <SmokeBackground />
 

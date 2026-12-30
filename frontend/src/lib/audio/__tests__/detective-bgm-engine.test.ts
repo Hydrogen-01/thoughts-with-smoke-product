@@ -17,7 +17,7 @@ describe('DetectiveBgmEngine & Sidechain Ducking', () => {
     expect(detectiveBgm.isEnabled()).toBe(true);
   });
 
-  it('ducks detective BGM when fire, pack, pencil, or ash sound effects trigger', () => {
+  it('ducks detective BGM when fire, pack, pencil, ash, tap-ash, or ashtray sound effects trigger', () => {
     const duckSpy = vi.spyOn(detectiveBgm, 'duck');
 
     smokeSound.playPackSlide();
@@ -32,6 +32,28 @@ describe('DetectiveBgmEngine & Sidechain Ducking', () => {
     smokeSound.playPencilScratch('stroke');
     expect(duckSpy).toHaveBeenCalledWith(280, 0.52);
 
+    smokeSound.playAshtrayOpen();
+    expect(duckSpy).toHaveBeenCalledWith(460, 0.45);
+
+    smokeSound.playPaperRustle();
+    expect(duckSpy).toHaveBeenCalledWith(320, 0.5);
+
+    smokeSound.playTapAsh();
+    expect(duckSpy).toHaveBeenCalledWith(440, 0.4);
+
     duckSpy.mockRestore();
+  });
+
+  it('persists rain layer and volume sliders safely', () => {
+    expect(detectiveBgm.isRainEnabled()).toBe(false);
+    expect(detectiveBgm.toggleRain()).toBe(true);
+    expect(detectiveBgm.isRainEnabled()).toBe(true);
+    detectiveBgm.toggleRain();
+
+    detectiveBgm.setVolume(0.4);
+    expect(detectiveBgm.getVolume()).toBe(0.4);
+
+    smokeSound.setVolume(0.6);
+    expect(smokeSound.getVolume()).toBe(0.6);
   });
 });

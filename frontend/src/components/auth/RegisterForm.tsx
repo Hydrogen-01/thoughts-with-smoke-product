@@ -25,6 +25,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
     confirmPassword?: string;
     general?: string;
   }>({});
+  const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validate = (): boolean => {
@@ -78,8 +79,8 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         if (result.session) {
           navigate('notes');
         } else {
-          // In Supabase mode with email confirmation required
-          navigate('login');
+          // Supabase email confirmation required — show clear actionable banner
+          setConfirmationEmail(email.trim());
         }
       }
     } catch (err: unknown) {
@@ -112,6 +113,31 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate data-testid="register-form">
+        {/* Email Confirmation Required Notice */}
+        {confirmationEmail && (
+          <div
+            role="status"
+            data-testid="register-confirmation-banner"
+            className="p-3.5 rounded-xl border border-brand-gold/45 bg-brand-gold/15 text-foreground text-xs leading-relaxed space-y-2"
+          >
+            <p className="font-semibold text-brand-gold-deep dark:text-brand-gold-light">
+              Check your inbox to confirm your email
+            </p>
+            <p className="text-muted-foreground">
+              We sent a confirmation link to <strong className="text-foreground">{confirmationEmail}</strong>. Confirm it, then sign in below.
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => navigate('login')}
+              className="h-7 px-3 rounded-lg text-xs border-brand-gold/40"
+            >
+              Go to Sign in
+            </Button>
+          </div>
+        )}
+
         {/* General Error Alert */}
         {errors.general && (
           <div

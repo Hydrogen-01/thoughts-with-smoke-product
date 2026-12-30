@@ -13,15 +13,19 @@
 import { detectiveBgm } from './detective-bgm-engine';
 
 const SOUND_STORAGE_KEY = 'thoughts-with-smoke:sound-enabled:v1';
+const SOUND_VOLUME_KEY = 'thoughts-with-smoke:sound-volume:v1';
 
 class SmokeSoundEngine {
   private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private enabled: boolean;
+  private volume: number;
   private lastScratchMs = 0;
 
   constructor() {
     this.enabled = this.readInitialEnabled();
+    this.volume = this.readInitialVolume();
   }
 
   private readInitialEnabled(): boolean {
@@ -35,8 +39,39 @@ class SmokeSoundEngine {
     }
   }
 
+  private readInitialVolume(): number {
+    if (typeof window === 'undefined') return 0.85;
+    try {
+      const raw = window.localStorage?.getItem(SOUND_VOLUME_KEY);
+      if (!raw) return 0.85;
+      const parsed = Number.parseFloat(raw);
+      return Number.isFinite(parsed) ? Math.max(0, Math.min(1, parsed)) : 0.85;
+    } catch {
+      return 0.85;
+    }
+  }
+
   isEnabled(): boolean {
     return this.enabled;
+  }
+
+  getVolume(): number {
+    return this.volume;
+  }
+
+  setVolume(next: number): void {
+    const clamped = Math.max(0, Math.min(1, next));
+    this.volume = clamped;
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage?.setItem(SOUND_VOLUME_KEY, String(clamped));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    if (this.ctx && this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.04);
+    }
   }
 
   setEnabled(next: boolean): void {
@@ -54,6 +89,16 @@ class SmokeSoundEngine {
     const next = !this.enabled;
     this.setEnabled(next);
     return next;
+  }
+
+  private getOutput(ctx: AudioContext): AudioNode {
+    if (!this.masterGain) {
+      const g = ctx.createGain();
+      g.gain.value = this.volume;
+      g.connect(ctx.destination);
+      this.masterGain = g;
+    }
+    return this.masterGain;
   }
 
   private ensureContext(): AudioContext | null {
@@ -115,7 +160,7 @@ class SmokeSoundEngine {
     tapGain.gain.setValueAtTime(0.001, now);
     tapGain.gain.linearRampToValueAtTime(0.11, now + 0.008);
     tapGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.08);
-    tapOsc.connect(tapGain).connect(ctx.destination);
+    tapOsc.connect(tapGain).connect(this.getOutput(ctx));
     tapOsc.start(now);
     tapOsc.stop(now + 0.09);
 
@@ -134,7 +179,7 @@ class SmokeSoundEngine {
     gain.gain.linearRampToValueAtTime(0.14, now + 0.14);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.48);
 
-    slideSrc.connect(filter).connect(gain).connect(ctx.destination);
+    slideSrc.connect(filter).connect(gain).connect(this.getOutput(ctx));
     slideSrc.start(now + 0.04);
     slideSrc.stop(now + 0.5);
   }
@@ -159,7 +204,7 @@ class SmokeSoundEngine {
       gain.gain.setValueAtTime(0.0005, now);
       gain.gain.linearRampToValueAtTime(idx === 0 ? 0.075 : 0.04, now + 0.004);
       gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.16);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(this.getOutput(ctx));
       osc.start(now);
       osc.stop(now + 0.17);
     });
@@ -174,7 +219,7 @@ class SmokeSoundEngine {
     flintGain.gain.setValueAtTime(0.001, now + 0.09);
     flintGain.gain.linearRampToValueAtTime(0.24, now + 0.115);
     flintGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-    flintSrc.connect(flintFilter).connect(flintGain).connect(ctx.destination);
+    flintSrc.connect(flintFilter).connect(flintGain).connect(this.getOutput(ctx));
     flintSrc.start(now + 0.09);
     flintSrc.stop(now + 0.2);
 
@@ -194,7 +239,7 @@ class SmokeSoundEngine {
     flameGain.gain.exponentialRampToValueAtTime(0.08, now + 0.62);
     flameGain.gain.exponentialRampToValueAtTime(0.0008, now + 1.08);
 
-    flameSrc.connect(flameFilter).connect(flameGain).connect(ctx.destination);
+    flameSrc.connect(flameFilter).connect(flameGain).connect(this.getOutput(ctx));
     flameSrc.start(now + 0.14, Math.random() * 0.4);
     flameSrc.stop(now + 1.1);
 
@@ -212,7 +257,7 @@ class SmokeSoundEngine {
       cGain.gain.setValueAtTime(0.0005, now + offset);
       cGain.gain.linearRampToValueAtTime(peak, now + offset + 0.005);
       cGain.gain.exponentialRampToValueAtTime(0.0005, now + offset + 0.045 + Math.random() * 0.02);
-      cSrc.connect(cFilter).connect(cGain).connect(ctx.destination);
+      cSrc.connect(cFilter).connect(cGain).connect(this.getOutput(ctx));
       cSrc.start(now + offset, Math.random() * 0.8);
       cSrc.stop(now + offset + 0.08);
     });
@@ -253,7 +298,7 @@ class SmokeSoundEngine {
     gain.gain.linearRampToValueAtTime(peak, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
 
-    src.connect(gritFilter).connect(gain).connect(ctx.destination);
+    src.connect(gritFilter).connect(gain).connect(this.getOutput(ctx));
     src.start(now, offset);
     src.stop(now + duration + 0.01);
 
@@ -266,7 +311,7 @@ class SmokeSoundEngine {
     bodyGain.gain.setValueAtTime(0.0004, now);
     bodyGain.gain.linearRampToValueAtTime(peak * 0.42, now + 0.009);
     bodyGain.gain.exponentialRampToValueAtTime(0.0004, now + duration);
-    src.connect(bodyFilter).connect(bodyGain).connect(ctx.destination);
+    src.connect(bodyFilter).connect(bodyGain).connect(this.getOutput(ctx));
   }
 
   /** Soft ember stub-out hiss & subtle glass ashtray tap */
@@ -287,7 +332,7 @@ class SmokeSoundEngine {
     tapGain.gain.setValueAtTime(0.0005, now);
     tapGain.gain.linearRampToValueAtTime(0.055, now + 0.005);
     tapGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.18);
-    tapOsc.connect(tapGain).connect(ctx.destination);
+    tapOsc.connect(tapGain).connect(this.getOutput(ctx));
     tapOsc.start(now);
     tapOsc.stop(now + 0.2);
 
@@ -305,7 +350,7 @@ class SmokeSoundEngine {
     gain.gain.linearRampToValueAtTime(0.16, now + 0.09);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.58);
 
-    sizzleSrc.connect(filter).connect(gain).connect(ctx.destination);
+    sizzleSrc.connect(filter).connect(gain).connect(this.getOutput(ctx));
     sizzleSrc.start(now + 0.02);
     sizzleSrc.stop(now + 0.62);
   }
@@ -331,7 +376,7 @@ class SmokeSoundEngine {
     drawGain.gain.setValueAtTime(0.0005, now);
     drawGain.gain.linearRampToValueAtTime(0.055, now + 0.08);
     drawGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
-    drawSrc.connect(drawFilter).connect(drawGain).connect(ctx.destination);
+    drawSrc.connect(drawFilter).connect(drawGain).connect(this.getOutput(ctx));
     drawSrc.start(now);
     drawSrc.stop(now + 0.36);
 
@@ -346,9 +391,92 @@ class SmokeSoundEngine {
     exGain.gain.setValueAtTime(0.0004, now + 0.38);
     exGain.gain.linearRampToValueAtTime(0.04, now + 0.56);
     exGain.gain.exponentialRampToValueAtTime(0.0004, now + 1.18);
-    exhaleSrc.connect(exFilter).connect(exGain).connect(ctx.destination);
+    exhaleSrc.connect(exFilter).connect(exGain).connect(this.getOutput(ctx));
     exhaleSrc.start(now + 0.38);
     exhaleSrc.stop(now + 1.2);
+  }
+
+  /** Soft ceramic/obsidian dish slide when opening the Ashtray view */
+  playAshtrayOpen(): void {
+    if (!this.enabled) return;
+    detectiveBgm.duck(460, 0.45);
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(620, now);
+    bp.frequency.exponentialRampToValueAtTime(1180, now + 0.24);
+    bp.Q.setValueAtTime(1.4, now);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0005, now);
+    g.gain.linearRampToValueAtTime(0.11, now + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
+    src.connect(bp).connect(g).connect(this.getOutput(ctx));
+    src.start(now);
+    src.stop(now + 0.36);
+  }
+
+  /** Delicate paper rustle when picking a smoked bud from the ashtray */
+  playPaperRustle(): void {
+    if (!this.enabled) return;
+    detectiveBgm.duck(320, 0.5);
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(2100, now);
+    bp.frequency.exponentialRampToValueAtTime(1400, now + 0.16);
+    bp.Q.setValueAtTime(2.0, now);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0005, now);
+    g.gain.linearRampToValueAtTime(0.09, now + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + 0.19);
+    src.connect(bp).connect(g).connect(this.getOutput(ctx));
+    src.start(now);
+    src.stop(now + 0.2);
+  }
+
+  /** Crisp glass rim tap + tiny ash drop when tapping the glowing cigarette tip */
+  playTapAsh(): void {
+    if (!this.enabled) return;
+    detectiveBgm.duck(440, 0.4);
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1520, now);
+    osc.frequency.exponentialRampToValueAtTime(1240, now + 0.09);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0.0004, now);
+    og.gain.linearRampToValueAtTime(0.065, now + 0.004);
+    og.gain.exponentialRampToValueAtTime(0.0004, now + 0.12);
+    osc.connect(og).connect(this.getOutput(ctx));
+    osc.start(now);
+    osc.stop(now + 0.13);
+
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(1650, now + 0.02);
+    hp.Q.setValueAtTime(2.4, now + 0.02);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0004, now + 0.02);
+    g.gain.linearRampToValueAtTime(0.085, now + 0.045);
+    g.gain.exponentialRampToValueAtTime(0.0004, now + 0.22);
+    src.connect(hp).connect(g).connect(this.getOutput(ctx));
+    src.start(now + 0.02);
+    src.stop(now + 0.24);
   }
 }
 

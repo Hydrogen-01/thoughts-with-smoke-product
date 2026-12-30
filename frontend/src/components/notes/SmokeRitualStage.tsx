@@ -291,13 +291,24 @@ export function ActiveRitualBanner({
           </div>
         </div>
 
-        {/* Live Shrinking Cigarette Burn Visualization (inhale flare + exhale smoke + falling ash) */}
+        {/* Live Shrinking Cigarette Burn Visualization (inhale flare + exhale smoke + clickable tap-ash) */}
         <CigaretteBurnBar
           burnPercent={burnPercent}
           isLit={!isAshing}
           isInhaling={isInhaling}
           isAshing={isAshing}
           exhaleKey={exhaleKey}
+          onTapAsh={() => {
+            smokeSound.playTapAsh();
+            setIsInhaling(true);
+            setIdleBurn((prev) => Math.min(40, Number((prev + 1.5).toFixed(1))));
+            if (inhaleTimerRef.current !== null) window.clearTimeout(inhaleTimerRef.current);
+            inhaleTimerRef.current = window.setTimeout(() => {
+              if (!mountedRef.current) return;
+              setIsInhaling(false);
+              setExhaleKey((k) => k + 1);
+            }, 360);
+          }}
         />
 
         <input

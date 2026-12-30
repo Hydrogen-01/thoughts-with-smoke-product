@@ -7,12 +7,15 @@ export interface CigaretteBurnBarProps {
   exhaleKey?: number;
   compact?: boolean;
   className?: string;
+  /** Optional click handler on the glowing tip to manually take a drag / tap ash */
+  onTapAsh?: () => void;
 }
 
 /**
  * High-craft horizontal rolled cigarette visualization:
  * - Truly shrinks from 100% paper down to 6% smoked bud right against the cork ring.
  * - Glowing multi-stop ember flares bright white-hot orange during inhales.
+ * - Clicking the glowing tip taps ash, flares the ember, and exhales heavy smoke chunks.
  * - Emits continuous curling SVG smoke from the lit tip, billowing exhale plumes
  *   after each drag, falling ash crumbs, and accumulating grey ash trail behind the tip.
  */
@@ -24,6 +27,7 @@ export function CigaretteBurnBar({
   exhaleKey = 0,
   compact = false,
   className = '',
+  onTapAsh,
 }: CigaretteBurnBarProps) {
   const clamped = Math.max(0, Math.min(100, burnPercent));
   // Real linear shrinkage of the paper portion itself: 100% full -> 6% bud against the filter
@@ -92,11 +96,16 @@ export function CigaretteBurnBar({
                 }`}
                 aria-hidden="true"
               />
-              <span
+              <button
+                type="button"
+                disabled={!isLit || !onTapAsh}
+                onClick={() => onTapAsh?.()}
+                title={isLit && onTapAsh ? 'Tap ash / take a drag' : undefined}
+                aria-label={isLit && onTapAsh ? 'Tap ash and exhale smoke' : undefined}
                 data-testid="cigarette-ember-tip"
-                className={`relative h-full rounded-r-full transition-all duration-300 ${
-                  compact ? 'w-2.5' : 'w-3.5'
-                } ${
+                className={`relative h-full rounded-r-full transition-all duration-300 focus:outline-hidden ${
+                  isLit && onTapAsh ? 'cursor-pointer hover:scale-110' : 'cursor-default'
+                } ${compact ? 'w-2.5' : 'w-3.5'} ${
                   isAshing
                     ? 'bg-gradient-to-r from-[#6c655f] to-[#4e4843]'
                     : isLit
@@ -105,7 +114,6 @@ export function CigaretteBurnBar({
                         : 'bg-gradient-to-r from-[#ff2e00] via-[#ff7b14] to-[#fff0a8] ember-glow'
                       : 'bg-gradient-to-r from-[#928a81] to-[#6d665f]'
                 }`}
-                aria-hidden="true"
               >
                 {/* Warm radial heat bloom on inhale */}
                 {isLit && isInhaling && !compact && (
@@ -117,7 +125,7 @@ export function CigaretteBurnBar({
                     }}
                   />
                 )}
-              </span>
+              </button>
 
               {/* Continuous silky SVG curling smoke streams rising straight off the lit tip */}
               {(isLit || isAshing) && (
