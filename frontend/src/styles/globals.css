@@ -456,45 +456,71 @@
   @keyframes exhale-plume-drift {
     0% {
       opacity: 0;
-      transform: translate3d(0, 14px, 0) scale(0.42);
+      transform: translate3d(0, 12px, 0) scale(0.36) rotate(0deg);
     }
-    18% {
-      opacity: 0.62;
-      transform: translate3d(18px, -12px, 0) scale(0.88);
+    14% {
+      opacity: 0.84;
+      transform: translate3d(24px, -22px, 0) scale(0.92) rotate(8deg);
     }
-    55% {
-      opacity: 0.36;
-      transform: translate3d(54px, -58px, 0) scale(1.6);
+    45% {
+      opacity: 0.58;
+      transform: translate3d(76px, -78px, 0) scale(1.75) rotate(18deg);
+    }
+    78% {
+      opacity: 0.26;
+      transform: translate3d(128px, -136px, 0) scale(2.6) rotate(26deg);
     }
     100% {
       opacity: 0;
-      transform: translate3d(96px, -112px, 0) scale(2.45);
+      transform: translate3d(164px, -182px, 0) scale(3.2) rotate(32deg);
     }
   }
   .animate-exhale-plume {
-    animation: exhale-plume-drift 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    animation: exhale-plume-drift 3.4s cubic-bezier(0.18, 0.72, 0.3, 1) forwards;
   }
 
   @keyframes exhale-plume-drift-wide {
     0% {
       opacity: 0;
-      transform: translate3d(-10px, 8px, 0) scale(0.5);
+      transform: translate3d(-8px, 10px, 0) scale(0.42) rotate(0deg);
     }
-    24% {
-      opacity: 0.48;
-      transform: translate3d(-24px, -24px, 0) scale(1.05);
+    18% {
+      opacity: 0.74;
+      transform: translate3d(-34px, -30px, 0) scale(1.12) rotate(-10deg);
     }
-    65% {
-      opacity: 0.24;
-      transform: translate3d(-44px, -68px, 0) scale(1.9);
+    52% {
+      opacity: 0.46;
+      transform: translate3d(-86px, -92px, 0) scale(2.1) rotate(-20deg);
     }
     100% {
       opacity: 0;
-      transform: translate3d(-68px, -116px, 0) scale(2.65);
+      transform: translate3d(-148px, -172px, 0) scale(3.35) rotate(-28deg);
     }
   }
   .animate-exhale-plume-wide {
-    animation: exhale-plume-drift-wide 3.1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    animation: exhale-plume-drift-wide 3.9s cubic-bezier(0.18, 0.72, 0.3, 1) forwards;
+  }
+
+  @keyframes exhale-plume-drift-center {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.45);
+    }
+    20% {
+      opacity: 0.78;
+      transform: translate3d(8px, -42px, 0) scale(1.25);
+    }
+    58% {
+      opacity: 0.44;
+      transform: translate3d(-18px, -124px, 0) scale(2.35);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(26px, -210px, 0) scale(3.5);
+    }
+  }
+  .animate-exhale-plume-center {
+    animation: exhale-plume-drift-center 4.2s cubic-bezier(0.16, 0.74, 0.28, 1) forwards;
   }
 
   @keyframes ash-flake-drop {

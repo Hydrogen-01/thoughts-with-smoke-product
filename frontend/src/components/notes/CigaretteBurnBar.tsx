@@ -122,64 +122,91 @@ export function CigaretteBurnBar({
               {/* Continuous silky SVG curling smoke streams rising straight off the lit tip */}
               {(isLit || isAshing) && (
                 <svg
-                  viewBox="0 0 60 88"
+                  viewBox="0 0 64 110"
                   className={`pointer-events-none absolute overflow-visible ${
-                    compact ? '-right-3 -top-12 w-8 h-12 opacity-65' : '-right-5 -top-20 w-14 h-22 opacity-85'
+                    compact ? '-right-3 -top-14 w-9 h-14 opacity-72' : '-right-6 -top-28 w-16 h-28 opacity-92'
                   }`}
                   aria-hidden="true"
                 >
                   <defs>
                     <linearGradient id="tws-tip-smoke-grad" x1="0" y1="1" x2="0" y2="0">
-                      <stop offset="0%" stopColor="rgba(255,248,236,0.78)" />
-                      <stop offset="48%" stopColor="rgba(222,212,198,0.42)" />
-                      <stop offset="100%" stopColor="rgba(222,212,198,0)" />
+                      <stop offset="0%" stopColor="rgba(255,248,236,0.9)" />
+                      <stop offset="46%" stopColor="rgba(214,202,186,0.55)" />
+                      <stop offset="100%" stopColor="rgba(214,202,186,0)" />
                     </linearGradient>
                   </defs>
                   <path
-                    d="M28 86 C 12 68, 46 50, 24 32 C 10 18, 36 8, 26 0"
+                    d="M30 108 C 8 84, 52 62, 24 40 C 6 22, 42 10, 28 0"
                     fill="none"
                     stroke="url(#tws-tip-smoke-grad)"
-                    strokeWidth={isInhaling ? '4.8' : isAshing ? '5' : '3.2'}
+                    strokeWidth={isInhaling ? '6' : isAshing ? '5.5' : '4'}
                     strokeLinecap="round"
                     className="animate-tip-smoke"
                   />
                   <path
-                    d="M32 86 C 44 68, 14 52, 34 32 C 46 18, 20 8, 30 0"
+                    d="M34 108 C 50 84, 10 64, 38 40 C 52 22, 18 10, 34 0"
                     fill="none"
                     stroke="url(#tws-tip-smoke-grad)"
-                    strokeWidth={isInhaling ? '2.8' : '1.9'}
+                    strokeWidth={isInhaling ? '3.8' : '2.4'}
                     strokeLinecap="round"
-                    opacity="0.72"
+                    opacity="0.78"
                     className="animate-tip-smoke"
                     style={{ animationDelay: '-1.1s' }}
                   />
                 </svg>
               )}
 
-              {/* Exhaled smoke plume bursts triggered after each drag while typing */}
+              {/* Thick multi-chunk exhaled smoke billows released after each inhale */}
               {isLit && !compact && exhaleKey > 0 && (
                 <div
                   key={exhaleKey}
-                  className="pointer-events-none absolute -right-2 -top-4 z-30"
+                  className="pointer-events-none absolute -right-4 -top-6 z-40"
                   aria-hidden="true"
                 >
+                  {/* Chunk 1: dense core puff */}
                   <span
-                    className="absolute -left-2 -top-3 w-20 h-14 rounded-full blur-xl animate-exhale-plume"
-                    style={{
-                      background:
-                        'radial-gradient(ellipse, rgba(246,240,228,0.58) 0%, rgba(208,196,180,0.28) 52%, transparent 78%)',
-                    }}
+                    className="absolute -left-8 -top-6 w-36 h-24 rounded-full blur-xl animate-exhale-plume dark:bg-[radial-gradient(ellipse,rgba(248,242,232,0.72)_0%,rgba(212,200,184,0.42)_52%,transparent_78%)] bg-[radial-gradient(ellipse,rgba(138,128,116,0.52)_0%,rgba(168,158,144,0.28)_55%,transparent_80%)]"
+                  />
+                  {/* Chunk 2: rolling heavy upper-left billow */}
+                  <span
+                    className="absolute -left-16 -top-8 w-44 h-28 rounded-full blur-2xl animate-exhale-plume-wide dark:bg-[radial-gradient(ellipse,rgba(242,234,222,0.68)_0%,rgba(196,184,168,0.34)_58%,transparent_82%)] bg-[radial-gradient(ellipse,rgba(128,118,106,0.48)_0%,rgba(162,152,138,0.24)_58%,transparent_82%)]"
+                    style={{ animationDelay: '75ms' }}
+                  />
+                  {/* Chunk 3: thick central rising cloud */}
+                  <span
+                    className="absolute -left-14 -top-10 w-52 h-32 rounded-full blur-2xl animate-exhale-plume-center dark:bg-[radial-gradient(ellipse,rgba(250,244,234,0.66)_0%,rgba(210,198,182,0.36)_54%,transparent_80%)] bg-[radial-gradient(ellipse,rgba(146,136,124,0.46)_0%,rgba(176,166,152,0.22)_56%,transparent_80%)]"
+                    style={{ animationDelay: '140ms' }}
+                  />
+                  {/* Chunk 4: fast trailing right puff */}
+                  <span
+                    className="absolute -left-2 -top-4 w-32 h-20 rounded-full blur-xl animate-exhale-plume dark:bg-[radial-gradient(ellipse,rgba(246,240,230,0.62)_0%,rgba(202,190,174,0.32)_55%,transparent_80%)] bg-[radial-gradient(ellipse,rgba(134,124,112,0.42)_0%,rgba(166,156,142,0.2)_58%,transparent_82%)]"
+                    style={{ animationDelay: '220ms' }}
+                  />
+                  {/* Chunk 5: wide canopy exhale haze */}
+                  <span
+                    className="absolute -left-24 -top-12 w-64 h-36 rounded-full blur-3xl animate-exhale-plume-center dark:bg-[radial-gradient(ellipse,rgba(238,230,218,0.54)_0%,rgba(188,176,160,0.26)_58%,transparent_82%)] bg-[radial-gradient(ellipse,rgba(122,112,100,0.38)_0%,rgba(154,144,132,0.18)_60%,transparent_84%)]"
+                    style={{ animationDelay: '300ms' }}
+                  />
+                  {/* Chunk 6: secondary swirling left-curl chunk */}
+                  <span
+                    className="absolute -left-10 -top-2 w-36 h-24 rounded-full blur-2xl animate-exhale-plume-wide dark:bg-[radial-gradient(ellipse,rgba(244,238,228,0.58)_0%,rgba(198,186,170,0.28)_58%,transparent_82%)] bg-[radial-gradient(ellipse,rgba(132,122,110,0.4)_0%,rgba(164,154,140,0.2)_60%,transparent_82%)]"
+                    style={{ animationDelay: '370ms' }}
+                  />
+                  {/* Chunk 7: lingering soft upper cloud */}
+                  <span
+                    className="absolute -left-20 -top-10 w-56 h-32 rounded-full blur-3xl animate-exhale-plume dark:bg-[radial-gradient(ellipse,rgba(240,232,220,0.48)_0%,rgba(192,180,164,0.22)_60%,transparent_84%)] bg-[radial-gradient(ellipse,rgba(126,116,104,0.34)_0%,rgba(158,148,136,0.16)_62%,transparent_84%)]"
+                    style={{ animationDelay: '450ms' }}
+                  />
+
+                  {/* Staggered falling grey ash flakes dropping into the tray groove */}
+                  <span className="absolute right-0 top-6 w-2 h-1.5 rounded-full bg-[#8f877f] animate-ash-flake-drop" />
+                  <span
+                    className="absolute right-2 top-5 w-1.5 h-1 rounded-full bg-[#6d655d] animate-ash-flake-drop"
+                    style={{ animationDelay: '160ms' }}
                   />
                   <span
-                    className="absolute -left-6 -top-1 w-24 h-16 rounded-full blur-2xl animate-exhale-plume-wide"
-                    style={{
-                      background:
-                        'radial-gradient(ellipse, rgba(235,226,214,0.44) 0%, rgba(190,178,162,0.18) 58%, transparent 80%)',
-                    }}
-                  />
-                  {/* Falling tiny grey ash flake dropping into the tray groove */}
-                  <span
-                    className="absolute right-0 top-5 w-1.5 h-1 rounded-full bg-[#8f877f] animate-ash-flake-drop"
+                    className="absolute -right-1 top-7 w-1 h-1 rounded-full bg-[#aba298] animate-ash-flake-drop"
+                    style={{ animationDelay: '320ms' }}
                   />
                 </div>
               )}
