@@ -103,8 +103,11 @@ describe('Pure Full-Screen Cigarette & Ashtray Gateway', () => {
     expect(await screen.findByTestId('dashboard-workspace')).toBeInTheDocument();
     expect(await screen.findByTestId('lit-note-composer')).toBeInTheDocument();
 
-    // Verify writing visibly shrinks the cigarette paper & increases burn percent
+    // Verify writing visibly shrinks BOTH the burn bar AND the left-hand cigarette paper height
     const burnBarBefore = Number(screen.getAllByTestId('cigarette-burn-bar')[0].getAttribute('data-burn-percent'));
+    const handPaperBefore = Number(screen.getByTestId('left-hand-cigarette').getAttribute('data-paper-height'));
+    expect(handPaperBefore).toBe(180);
+
     fireEvent.change(screen.getByTestId('lit-note-content-input'), {
       target: {
         value:
@@ -112,7 +115,9 @@ describe('Pure Full-Screen Cigarette & Ashtray Gateway', () => {
       },
     });
     const burnBarAfter = Number(screen.getAllByTestId('cigarette-burn-bar')[0].getAttribute('data-burn-percent'));
+    const handPaperAfter = Number(screen.getByTestId('left-hand-cigarette').getAttribute('data-paper-height'));
     expect(burnBarAfter).toBeGreaterThan(burnBarBefore + 30);
+    expect(handPaperAfter).toBeLessThan(handPaperBefore - 60);
 
     // Phase 4: Finish & Ash permanently decrements remaining fresh cigarettes & shows post-ash toast
     fireEvent.click(screen.getByTestId('finish-and-ash-button'));

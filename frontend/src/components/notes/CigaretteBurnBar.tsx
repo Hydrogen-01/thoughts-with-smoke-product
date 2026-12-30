@@ -30,8 +30,10 @@ export function CigaretteBurnBar({
   onTapAsh,
 }: CigaretteBurnBarProps) {
   const clamped = Math.max(0, Math.min(100, burnPercent));
-  // Real linear shrinkage of the paper portion itself: 100% full -> 6% bud against the filter
-  const paperLengthPct = Math.max(6, Math.min(100, 100 - clamped * 0.94));
+  // Exact linear proportion synced 1:1 with FirstPersonHandCigarette (100% fresh -> 13% smoked bud)
+  const MIN_PAPER_PCT = 13;
+  const remainingRatio = Math.max(0, Math.min(1, 1 - clamped / 100));
+  const paperLengthPct = Number((MIN_PAPER_PCT + (100 - MIN_PAPER_PCT) * remainingRatio).toFixed(2));
   const ashCount = Math.min(10, Math.floor(clamped / 9));
 
   return (
