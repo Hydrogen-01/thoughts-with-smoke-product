@@ -9,6 +9,8 @@ import {
   Image as ImageIcon,
   Maximize2,
   Minimize2,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,6 +27,30 @@ import { smokeSound } from '@/lib/audio/smoke-sound-engine';
 import { exportThoughtCardPng, exportSimpleWhiteDoc } from '@/lib/notes/export-thought-card';
 import type { Category, NoteWithRelations } from '@/lib/api/types';
 import type { UpdateNoteRequest } from '@/lib/api/dto';
+
+const PAGE_CHAR_LIMIT = 1100;
+
+function splitContentIntoPages(text: string): string[] {
+  if (!text) return [''];
+  const pages: string[] = [];
+  let remaining = text;
+  while (remaining.length > PAGE_CHAR_LIMIT) {
+    // Prefer breaking at a paragraph or word boundary
+    let breakIdx = remaining.lastIndexOf('\n', PAGE_CHAR_LIMIT);
+    if (breakIdx < PAGE_CHAR_LIMIT * 0.5) {
+      breakIdx = remaining.lastIndexOf(' ', PAGE_CHAR_LIMIT);
+    }
+    if (breakIdx < PAGE_CHAR_LIMIT * 0.4) {
+      breakIdx = PAGE_CHAR_LIMIT;
+    } else {
+      breakIdx += 1;
+    }
+    pages.push(remaining.slice(0, breakIdx));
+    remaining = remaining.slice(breakIdx);
+  }
+  pages.push(remaining);
+  return pages;
+}
 
 export interface ActiveRitualBannerProps {
   note: NoteWithRelations | null;
@@ -78,6 +104,7 @@ export function ActiveRitualBanner({
   const [isInhaling, setIsInhaling] = useState(false);
   const [exhaleKey, setExhaleKey] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(0);
 
   const noteIdRef = useRef<string | null>(null);
   const debounceRef = useRef<number | null>(null);
@@ -111,6 +138,7 @@ export function ActiveRitualBanner({
     setIsInhaling(false);
     setExhaleKey(0);
     setIsFullscreen(false);
+    setCurrentPage(0);
     savedRef.current = { title: note.title, content: note.content };
     pendingRef.current = null;
     setAutosaveStatus('idle');
@@ -271,8 +299,27 @@ export function ActiveRitualBanner({
     );
   }
 
-  // Pure fullscreen mode: ONLY the torn antique manuscript page + page number
-  const pageCount = Math.max(1, Math.ceil(content.length / 1100));
+  // Pure fullscreen mode: ONLY the torn antique manuscript page + multi-page flipbook nav
+  const pages = splitContentIntoPages(content);
+  const totalPages = pages.length;
+  const safePageIndex = Math.min(currentPage, totalPages - 1);
+  const activePageText = pages[safePageIndex] ?? '';
+
+  const handlePageTextChange = (nextPageText: string) => {
+    const updatedPages = [...pages];
+    updatedPages[safePageIndex] = nextPageText;
+    const merged = updatedPages.join('');
+    setContent(merged);
+    scheduleSave(title, merged);
+    triggerSmokeDrag();
+    // Auto-flip forward gently if user types past the end of the final page
+    const newPages = splitContentIntoPages(merged);
+    if (safePageIndex === totalPages - 1 && newPages.length > totalPages) {
+      smokeSound.playPaperRustle();
+      setCurrentPage(newPages.length - 1);
+    }
+  };
+
   if (isFullscreen) {
     return (
       <div
@@ -307,30 +354,36 @@ export function ActiveRitualBanner({
                 <span className="h-px w-12 bg-[#4e3419]" />
               </div>
 
-              <input
-                type="text"
-                value={title}
-                readOnly={isAshing}
-                onKeyDown={(e) => {
-                  if (e.key === 'Backspace' || e.key === 'Delete') {
-                    smokeSound.playPencilScratch('erase');
-                  } else if (e.key.length === 1 || e.key === 'Enter') {
-                    smokeSound.playPencilScratch('stroke');
-                  }
-                }}
-                onChange={(e) => {
-                  setTitle(e.target.value);
-                  scheduleSave(e.target.value, content);
-                  triggerSmokeDrag();
-                }}
-                placeholder="T I T L E"
-                aria-label="Fullscreen note title"
-                data-testid="fullscreen-note-title-input"
-                className="w-full text-center bg-transparent font-manuscript font-semibold text-2xl sm:text-4xl uppercase tracking-[0.26em] text-[#281a0e] placeholder:text-[#6f5232]/50 caret-[#8b211d] focus:outline-hidden mb-8"
-              />
+              {safePageIndex === 0 ? (
+                <input
+                  type="text"
+                  value={title}
+                  readOnly={isAshing}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Backspace' || e.key === 'Delete') {
+                      smokeSound.playPencilScratch('erase');
+                    } else if (e.key.length === 1 || e.key === 'Enter') {
+                      smokeSound.playPencilScratch('stroke');
+                    }
+                  }}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    scheduleSave(e.target.value, content);
+                    triggerSmokeDrag();
+                  }}
+                  placeholder="T I T L E"
+                  aria-label="Fullscreen note title"
+                  data-testid="fullscreen-note-title-input"
+                  className="w-full text-center bg-transparent font-manuscript font-semibold text-2xl sm:text-4xl uppercase tracking-[0.26em] text-[#281a0e] placeholder:text-[#6f5232]/50 caret-[#8b211d] focus:outline-hidden mb-8"
+                />
+              ) : (
+                <p className="text-center font-manuscript italic text-sm tracking-[0.18em] text-[#5e4326]/75 uppercase mb-6 select-none">
+                  {title || 'Untitled Thought'} · cont.
+                </p>
+              )}
 
               <textarea
-                value={content}
+                value={activePageText}
                 readOnly={isAshing}
                 autoFocus
                 onKeyDown={(e) => {
@@ -340,24 +393,58 @@ export function ActiveRitualBanner({
                     smokeSound.playPencilScratch('stroke');
                   }
                 }}
-                onChange={(e) => {
-                  setContent(e.target.value);
-                  scheduleSave(title, e.target.value);
-                  triggerSmokeDrag();
-                }}
-                placeholder="Don't Let your Cigarette Burn into Ashes... Build your Thoughts from those ashes"
+                onChange={(e) => handlePageTextChange(e.target.value)}
+                placeholder={
+                  safePageIndex === 0
+                    ? "Don't Let your Cigarette Burn into Ashes... Build your Thoughts from those ashes"
+                    : 'Continue your thought on this page...'
+                }
                 aria-label="Fullscreen note content"
                 data-testid="fullscreen-note-content-input"
                 className="w-full flex-1 min-h-[54vh] bg-transparent font-manuscript text-[19px] sm:text-[21px] leading-[1.82] tracking-[0.01em] text-[#2a1d11] placeholder:italic placeholder:text-[#5c4024]/65 caret-[#8b211d] resize-none focus:outline-hidden"
               />
             </div>
 
-            {/* Centered vintage page number only */}
-            <footer
-              data-testid="fullscreen-page-number"
-              className="pt-6 text-center font-manuscript text-sm sm:text-base tracking-[0.24em] text-[#4e3419]/85 select-none"
-            >
-              {pageCount > 1 ? `— ${pageCount} / ${pageCount} —` : '— 1 —'}
+            {/* Centered vintage page number with subtle flipbook Prev / Next controls */}
+            <footer className="pt-6 flex items-center justify-center gap-6 select-none">
+              {totalPages > 1 && (
+                <button
+                  type="button"
+                  disabled={safePageIndex === 0}
+                  onClick={() => {
+                    smokeSound.playPaperRustle();
+                    setCurrentPage((p) => Math.max(0, p - 1));
+                  }}
+                  data-testid="fullscreen-prev-page"
+                  aria-label="Previous page"
+                  className="p-1.5 rounded-full text-[#4e3419] hover:bg-[#4e3419]/10 disabled:opacity-25 disabled:pointer-events-none transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              )}
+
+              <span
+                data-testid="fullscreen-page-number"
+                className="font-manuscript text-sm sm:text-base tracking-[0.24em] text-[#4e3419]/85"
+              >
+                {totalPages > 1 ? `— ${safePageIndex + 1} / ${totalPages} —` : '— 1 —'}
+              </span>
+
+              {totalPages > 1 && (
+                <button
+                  type="button"
+                  disabled={safePageIndex >= totalPages - 1}
+                  onClick={() => {
+                    smokeSound.playPaperRustle();
+                    setCurrentPage((p) => Math.min(totalPages - 1, p + 1));
+                  }}
+                  data-testid="fullscreen-next-page"
+                  aria-label="Next page"
+                  className="p-1.5 rounded-full text-[#4e3419] hover:bg-[#4e3419]/10 disabled:opacity-25 disabled:pointer-events-none transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              )}
             </footer>
           </article>
         </div>

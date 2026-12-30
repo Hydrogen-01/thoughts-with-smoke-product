@@ -144,3 +144,18 @@ class ChecklistItem(Base):
     )
 
     note: Mapped[Note] = relationship("Note", back_populates="checklist_items")
+
+
+class UserPackState(Base):
+    __tablename__ = "user_pack_states"
+    __table_args__ = (
+        CheckConstraint("smoked_count >= 0 AND smoked_count <= 10", name="valid_smoked_count"),
+        CheckConstraint("total_smoked >= 0", name="valid_total_smoked"),
+    )
+
+    owner_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    smoked_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total_smoked: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
+    )

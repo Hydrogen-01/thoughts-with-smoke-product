@@ -34,6 +34,7 @@ import { AshtrayRail } from './AshtrayRail';
 import { CigaretteBurnBar } from './CigaretteBurnBar';
 import { formatRelativeTime } from './utils';
 import { smokeSound } from '@/lib/audio/smoke-sound-engine';
+import { fetchRemotePackState, patchRemotePackState } from '@/lib/notes/pack-sync';
 
 const PACK_CAPACITY = 10;
 const PACK_STORAGE_PREFIX = 'thoughts-with-smoke:pack-state:v1:';
@@ -72,7 +73,7 @@ export interface NotesWorkspaceProps {
 }
 
 export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps) {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const { view, noteId: routeNoteId, navigate, openNote, closeNote } = useNavigation();
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -110,6 +111,22 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
   useEffect(() => {
     setSmokedCount(readStoredSmokedCount(user?.id));
   }, [user?.id]);
+
+  // Hydrate pack state from Supabase Postgres when in live mode (cross-device sync)
+  useEffect(() => {
+    const token = session?.access_token;
+    if (!token) return;
+    let cancelled = false;
+    void (async () => {
+      const remote = await fetchRemotePackState(token);
+      if (!cancelled && remote && Number.isFinite(remote.smoked_count)) {
+        setSmokedCount(Math.max(0, Math.min(PACK_CAPACITY, remote.smoked_count)));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.access_token]);
 
   useEffect(() => {
     writeStoredSmokedCount(user?.id, smokedCount);
@@ -248,6 +265,7 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
     setSmokedCount((c) => Math.min(PACK_CAPACITY, c + 1));
     setLitNote(null);
     setLastAshedNote(finishedNote);
+    void patchRemotePackState(session?.access_token, 'ash');
 
     if (ashTimerRef.current !== null) window.clearTimeout(ashTimerRef.current);
     ashTimerRef.current = window.setTimeout(() => {
@@ -259,7 +277,7 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
     toastTimerRef.current = window.setTimeout(() => {
       setLastAshedNote(null);
     }, 5200);
-  }, [litNote, ritualPhase]);
+  }, [litNote, ritualPhase, session?.access_token]);
 
   const handleQuickCreate = useCallback(
     async (payload: { title: string; content: string; note_type: NoteType }) => {
@@ -393,6 +411,11 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
     [handleOpenNote]
   );
 
+  const handleRefillPack = useCallback(() => {
+    setSmokedCount(0);
+    void patchRemotePackState(session?.access_token, 'refill');
+  }, [session?.access_token]);
+
   // FIRST SCREEN AFTER LOGIN: ONLY the Cigarette Box & Ashtray (NO dashboard, NO sidebar, NO topbar)
   if (!enteredDashboard && view === 'notes' && !routeNoteId) {
     return (
@@ -405,7 +428,7 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
         totalSavedCount={workspace.totalCount}
         isLoadingNotes={workspace.isLoadingNotes}
         onPullNew={handlePullAndLight}
-        onRefillPack={() => setSmokedCount(0)}
+        onRefillPack={handleRefillPack}
         onOpenAshtrayView={() => setGatewayView('ashtray')}
         onBackToTable={() => setGatewayView('table')}
         onSelectNote={handleSelectFromAshtray}
@@ -499,7 +522,7 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
               packCapacity={PACK_CAPACITY}
               autosaveDebounceMs={autosaveDebounceMs}
               onPullNew={handlePullAndLight}
-              onRefillPack={() => setSmokedCount(0)}
+              onRefillPack={handleRefillPack}
               onOpenNote={handleOpenNote}
               onBrowseAshtray={scrollToLibrary}
               onUpdateNote={workspace.updateNote}

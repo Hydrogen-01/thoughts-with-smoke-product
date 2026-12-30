@@ -134,6 +134,166 @@ export function exportSimpleWhiteDoc(note: NoteWithRelations): boolean {
 }
 
 /**
+ * FORMAT 3: Entire Ashtray Book Collection (.doc) — exports all saved notes
+ * together into a single formatted manuscript Word/Google Docs file with
+ * a cover page, table of contents, and page break between each thought.
+ */
+export function exportAshtrayBookDoc(notes: NoteWithRelations[]): boolean {
+  if (typeof document === 'undefined' || notes.length === 0) return false;
+
+  const dateStr = new Date().toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
+  const tocItems = notes
+    .map((n, idx) => {
+      const t = (n.title || 'Untitled Thought').trim();
+      return `<li style="margin:6px 0;"><strong>${idx + 1}.</strong> ${escapeHtml(t)} <span style="color:#777;">— p. ${idx + 3}</span></li>`;
+    })
+    .join('\n');
+
+  const chapters = notes
+    .map((n, idx) => {
+      const t = (n.title || 'Untitled Thought').trim();
+      const body = (n.content || '').trim();
+      const words = body ? body.split(/\s+/).length : 0;
+      const metaParts = [
+        n.category?.name || 'Smoked thought',
+        words > 0 ? `${words} words` : null,
+        n.updated_at ? new Date(n.updated_at).toLocaleDateString() : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      const paragraphs = body
+        ? body
+            .split(/\r?\n\r?\n/)
+            .map((p) => `<p>${escapeHtml(p).replace(/\r?\n/g, '<br/>')}</p>`)
+            .join('\n')
+        : '<p><em>(No text inscribed.)</em></p>';
+
+      return `
+      <div style="page-break-before:always;">
+        <p class="chapter-num">— ${idx + 1} —</p>
+        <h1>${escapeHtml(t)}</h1>
+        <p class="meta">${escapeHtml(metaParts)}</p>
+        ${paragraphs}
+      </div>`;
+    })
+    .join('\n');
+
+  const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8" />
+  <title>Thoughts with Smoke — Collected Ashtray</title>
+  <style>
+    @page { margin: 1in; }
+    body {
+      background: #ffffff;
+      color: #1c1510;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.72;
+      margin: 0 auto;
+      max-width: 680px;
+      padding: 40px 32px;
+    }
+    .cover {
+      text-align: center;
+      padding: 140px 24px 80px 24px;
+    }
+    .cover h1 {
+      font-size: 36pt;
+      letter-spacing: 0.06em;
+      margin: 0 0 12px 0;
+      border: none;
+    }
+    .cover .subtitle {
+      font-style: italic;
+      font-size: 14pt;
+      color: #5c4328;
+      margin-bottom: 48px;
+    }
+    .cover .meta {
+      font-size: 10pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6b6258;
+    }
+    .chapter-num {
+      text-align: center;
+      letter-spacing: 0.22em;
+      font-size: 10pt;
+      color: #7c5c38;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 22pt;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #1c1510;
+      border-bottom: 1px solid #dfd3c0;
+      padding-bottom: 10px;
+    }
+    h2 {
+      font-size: 18pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid #dfd3c0;
+      padding-bottom: 8px;
+    }
+    .meta {
+      font-size: 9.5pt;
+      color: #6e6256;
+      font-style: italic;
+      margin: 0 0 24px 0;
+    }
+    p {
+      font-size: 11.5pt;
+      margin: 0 0 14px 0;
+      white-space: pre-wrap;
+    }
+    ol {
+      padding-left: 0;
+      list-style: none;
+      font-size: 11.5pt;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <h1>Thoughts with Smoke</h1>
+    <p class="subtitle">Collected Smoked Thoughts from the Ashtray</p>
+    <p class="meta">${notes.length} ${notes.length === 1 ? 'entry' : 'entries'} · Compiled ${escapeHtml(dateStr)}</p>
+  </div>
+
+  <div style="page-break-before:always;">
+    <h2>Contents</h2>
+    <ol>
+      ${tocItems}
+    </ol>
+  </div>
+
+  ${chapters}
+</body>
+</html>`;
+
+  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `thoughts-with-smoke-ashtray-book.doc`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}
+
+/**
  * Traces the exact torn & rat-chewed antique manuscript parchment silhouette
  * matching .manuscript-parchment in globals.css.
  */

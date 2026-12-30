@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Flame, Pin, Loader2, CircleDot, RotateCw, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Flame, Pin, Loader2, CircleDot, RotateCw, Search, X, BookDown } from 'lucide-react';
 import { SmokeBackground } from '@/components/brand/SmokeBackground';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { ThemeToggle } from '@/components/theme/theme-toggle';
@@ -14,6 +14,7 @@ import {
 } from './SmokeRitualShowcase';
 import { formatRelativeTime } from './utils';
 import { smokeSound } from '@/lib/audio/smoke-sound-engine';
+import { exportAshtrayBookDoc } from '@/lib/notes/export-thought-card';
 import type { NoteWithRelations } from '@/lib/api/types';
 
 export type GatewayView = 'table' | 'ashtray';
@@ -238,17 +239,37 @@ export function RitualGatewayPage({
                 </p>
               </div>
 
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onOpenDashboard}
-                data-testid="open-full-dashboard-button"
-                className="rounded-full text-xs font-mono border-brand-gold/35 hover:border-brand-gold/70 bg-card/60 gap-1.5"
-              >
-                <span>Dashboard</span>
-                <ArrowRight className="w-3.5 h-3.5 text-brand-gold-deep dark:text-brand-gold" />
-              </Button>
+              <div className="flex items-center gap-2">
+                {notes.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      smokeSound.playPaperRustle();
+                      exportAshtrayBookDoc(notes);
+                    }}
+                    data-testid="export-ashtray-book-button"
+                    title="Export all saved thoughts as a single .doc book"
+                    className="rounded-full text-xs font-mono border-brand-gold/35 hover:border-brand-gold/70 bg-card/60 gap-1.5"
+                  >
+                    <BookDown className="w-3.5 h-3.5 text-brand-gold-deep dark:text-brand-gold" />
+                    <span className="hidden sm:inline">Book (.doc)</span>
+                  </Button>
+                )}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onOpenDashboard}
+                  data-testid="open-full-dashboard-button"
+                  className="rounded-full text-xs font-mono border-brand-gold/35 hover:border-brand-gold/70 bg-card/60 gap-1.5"
+                >
+                  <span>Dashboard</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-brand-gold-deep dark:text-brand-gold" />
+                </Button>
+              </div>
             </div>
 
             {/* Whisper-quiet search filter inside the Ashtray when 3+ notes exist */}
