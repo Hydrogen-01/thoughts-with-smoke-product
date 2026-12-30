@@ -301,10 +301,21 @@ export function ActiveRitualBanner({
         </div>
       </div>
 
-      {/* Desk Composition: Antique Manuscript Page + Foreground First-Person Hand Holding Lit Cigarette */}
-      <div className="relative flex items-end justify-center pt-1 pb-2">
+      {/* Desk Composition: Foreground Left Hand Holding Lit Cigarette + Antique Manuscript Page */}
+      <div className="relative flex items-end justify-center pt-2 pb-2">
+        {/* Foreground LEFT HAND Holding Lit Cigarette (ONLY one hand, on the left side!) */}
+        <div className="hidden md:block absolute -left-8 lg:-left-10 -bottom-8 z-30 pointer-events-none">
+          <FirstPersonHandCigarette
+            burnPercent={burnPercent}
+            isInhaling={isInhaling}
+            isAshing={isAshing}
+            exhaleKey={exhaleKey}
+            onTapAsh={handleTapAsh}
+          />
+        </div>
+
         {/* Authentic Torn & Rat-Chewed Antique Book / Manuscript Page ("old is gold") */}
-        <div className="relative z-10 w-full max-w-[660px] manuscript-shadow-wrap">
+        <div className="relative z-10 w-full max-w-[650px] md:ml-14 lg:ml-16 manuscript-shadow-wrap">
         <article className="relative w-full manuscript-parchment px-8 sm:px-14 pt-10 sm:pt-12 pb-9 sm:pb-11 text-[#2b1e12]">
           {/* Subtle top vintage hairline ornament */}
           <div className="pointer-events-none flex items-center justify-center gap-3 mb-3 opacity-55" aria-hidden="true">
@@ -370,7 +381,7 @@ export function ActiveRitualBanner({
             placeholder="Don't Let your Cigarette Burn into Ashes... Build your Thoughts from those ashes"
             aria-label="Lit note content"
             data-testid="lit-note-content-input"
-            className="w-full min-h-[200px] bg-transparent font-manuscript text-[18px] sm:text-[19px] leading-[1.72] tracking-[0.01em] text-[#2a1d11] placeholder:italic placeholder:text-[#5c4024]/65 caret-[#8b211d] resize-y focus:outline-hidden pr-0 laptop:pr-16"
+            className="w-full min-h-[200px] bg-transparent font-manuscript text-[18px] sm:text-[19px] leading-[1.72] tracking-[0.01em] text-[#2a1d11] placeholder:italic placeholder:text-[#5c4024]/65 caret-[#8b211d] resize-y focus:outline-hidden pl-0 md:pl-12"
           />
 
           {/* Page Folio Footer */}
@@ -403,17 +414,6 @@ export function ActiveRitualBanner({
             </span>
           </div>
         </article>
-        </div>
-
-        {/* Foreground First-Person Hand Holding Lit Cigarette (angled bottom-right) */}
-        <div className="hidden md:block absolute -right-4 sm:-right-6 -bottom-6 sm:-bottom-8 z-30 pointer-events-none">
-          <FirstPersonHandCigarette
-            burnPercent={burnPercent}
-            isInhaling={isInhaling}
-            isAshing={isAshing}
-            exhaleKey={exhaleKey}
-            onTapAsh={handleTapAsh}
-          />
         </div>
       </div>
     </section>
