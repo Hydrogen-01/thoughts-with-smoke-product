@@ -408,10 +408,10 @@ export function RitualGatewayPage({
             </div>
           </section>
         ) : (
-          /* ---------------- PURE FRONT PAGE: ONLY CIGARETTE BOX & ASHTRAY ---------------- */
+          /* ---------------- PURE FRONT PAGE: CIGARETTE BOX & ASHTRAY ON OLD DETECTIVE TABLE ---------------- */
           <section
             data-testid="gateway-table-view"
-            className="w-full max-w-5xl flex flex-col items-center justify-center gap-12 sm:gap-14"
+            className="w-full max-w-5xl flex flex-col items-center justify-center gap-6"
           >
             <p className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.26em] text-muted-foreground text-center">
               {isPulling
@@ -419,95 +419,116 @@ export function RitualGatewayPage({
                 : 'New thoughts, new cigarette · Old thoughts, smoked cigarette'}
             </p>
 
-            <div className="w-full grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-14 md:gap-10">
-              {/* LEFT: Cigarette Box (New Note) */}
-              <div
-                className={`flex flex-col items-center gap-10 transition-opacity duration-500 ${
-                  isPulling ? 'scale-105' : ''
-                }`}
-              >
-                <CigarettePackVisual
-                  freshLeft={freshLeft}
-                  packCapacity={packCapacity}
-                  isPulling={isPulling}
-                  size="hero"
-                  hideCaption={true}
-                  onClick={freshLeft > 0 ? onPullNew : onRefillPack}
+            {/* Old Detective Walnut/Mahogany Desk Tabletop Surface */}
+            <div className="relative w-full rounded-[2rem] p-3 sm:p-5 detective-desk-surface-light dark:detective-desk-surface-dark border border-[#7c5328]/45 dark:border-[#c99242]/28 overflow-visible">
+              {/* Brass desk corner brackets */}
+              <span className="pointer-events-none hidden sm:block absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-[#f2d085]/55 rounded-tl-md" aria-hidden="true" />
+              <span className="pointer-events-none hidden sm:block absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-[#f2d085]/55 rounded-tr-md" aria-hidden="true" />
+              <span className="pointer-events-none hidden sm:block absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-[#f2d085]/45 rounded-bl-md" aria-hidden="true" />
+              <span className="pointer-events-none hidden sm:block absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-[#f2d085]/45 rounded-br-md" aria-hidden="true" />
+
+              {/* Subtle recessed green-leather detective desk blotter */}
+              <div className="relative rounded-[1.45rem] detective-desk-blotter border border-[#6e522b]/30 dark:border-[#d6a24c]/18 px-5 sm:px-10 py-10 sm:py-14 overflow-visible">
+                {/* Faint aged brass ring mark & scattered ash dust resting on the table */}
+                <span
+                  className="pointer-events-none hidden md:block absolute top-7 right-12 w-20 h-20 rounded-full border border-[#3d230b]/18 dark:border-[#f0cf92]/10"
+                  aria-hidden="true"
                 />
+                <span className="pointer-events-none absolute bottom-10 left-[44%] w-2 h-1 rounded-full bg-[#b4aba1]/45 rotate-12" aria-hidden="true" />
+                <span className="pointer-events-none absolute bottom-14 left-[48%] w-1.5 h-1 rounded-full bg-[#8f877f]/40" aria-hidden="true" />
+                <span className="pointer-events-none absolute top-14 left-[52%] w-1.5 h-1 rounded-full bg-[#cfc6b8]/35" aria-hidden="true" />
 
-                <div className="text-center space-y-2 pt-2">
-                  <h2 className="font-serif font-bold text-2xl sm:text-3xl tracking-wide text-foreground">
-                    New Thoughts
-                  </h2>
-                  <p className="font-serif italic text-base text-muted-foreground">
-                    Pull a fresh cigarette
-                  </p>
-                  <button
-                    type="button"
-                    onClick={freshLeft > 0 ? onPullNew : onRefillPack}
-                    disabled={isPulling}
-                    data-testid="pull-and-light-button"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-mono bg-brand-gold/15 hover:bg-brand-gold/25 border border-brand-gold/40 text-brand-gold-deep dark:text-brand-gold-light font-semibold transition-colors tabular-nums"
+                <div className="relative z-10 w-full grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-14 md:gap-10">
+                  {/* LEFT: Cigarette Box (New Note) */}
+                  <div
+                    className={`flex flex-col items-center gap-10 transition-opacity duration-500 ${
+                      isPulling ? 'scale-105' : ''
+                    }`}
                   >
-                    {freshLeft > 0 ? (
-                      <>
-                        <Flame className="w-3.5 h-3.5 text-brand-crimson fill-brand-crimson/70" />
-                        <span>{freshLeft}/{packCapacity} fresh · light one</span>
-                      </>
-                    ) : (
-                      <>
-                        <RotateCw className="w-3.5 h-3.5" />
-                        <span>Open fresh pack</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
+                    <CigarettePackVisual
+                      freshLeft={freshLeft}
+                      packCapacity={packCapacity}
+                      isPulling={isPulling}
+                      size="hero"
+                      hideCaption={true}
+                      onClick={freshLeft > 0 ? onPullNew : onRefillPack}
+                    />
 
-              {/* Minimal Hairline Divider */}
-              <div
-                className={`hidden md:flex flex-col items-center gap-3 transition-opacity duration-300 ${
-                  isPulling ? 'opacity-0' : 'opacity-100'
-                }`}
-                aria-hidden="true"
-              >
-                <span className="w-px h-24 bg-gradient-to-b from-transparent via-brand-gold/40 to-transparent" />
-                <span className="font-serif italic text-sm text-muted-foreground/75">or</span>
-                <span className="w-px h-24 bg-gradient-to-b from-transparent via-brand-gold/40 to-transparent" />
-              </div>
+                    <div className="text-center space-y-2 pt-2">
+                      <h2 className="font-serif font-bold text-2xl sm:text-3xl tracking-wide text-[#24160a] dark:text-[#f6efe0]">
+                        New Thoughts
+                      </h2>
+                      <p className="font-serif italic text-base text-[#493018] dark:text-[#d8cbb5]">
+                        Pull a fresh cigarette
+                      </p>
+                      <button
+                        type="button"
+                        onClick={freshLeft > 0 ? onPullNew : onRefillPack}
+                        disabled={isPulling}
+                        data-testid="pull-and-light-button"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-mono bg-[#f7ebd2]/85 dark:bg-brand-gold/20 hover:brightness-105 border border-[#7c5324]/45 dark:border-brand-gold/45 text-[#4a2e0d] dark:text-brand-gold-light font-semibold transition-all shadow-sm tabular-nums"
+                      >
+                        {freshLeft > 0 ? (
+                          <>
+                            <Flame className="w-3.5 h-3.5 text-brand-crimson fill-brand-crimson/70" />
+                            <span>{freshLeft}/{packCapacity} fresh · light one</span>
+                          </>
+                        ) : (
+                          <>
+                            <RotateCw className="w-3.5 h-3.5" />
+                            <span>Open fresh pack</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
 
-              {/* RIGHT: Ashtray (Old Notes) */}
-              <div
-                className={`flex flex-col items-center gap-6 transition-all duration-500 ${
-                  isPulling ? 'opacity-25 scale-95 pointer-events-none' : 'opacity-100'
-                }`}
-              >
-                <AshtrayVisual
-                  savedNotes={notes}
-                  totalSavedCount={totalSavedCount}
-                  isReceivingAsh={false}
-                  size="hero"
-                  hideCaption={true}
-                  onOpenNote={handleOpenAshtray}
-                  onBrowseAshtray={handleOpenAshtray}
-                />
-
-                <div className="text-center space-y-2 pt-1">
-                  <h2 className="font-serif font-bold text-2xl sm:text-3xl tracking-wide text-foreground">
-                    Old Thoughts
-                  </h2>
-                  <p className="font-serif italic text-base text-muted-foreground">
-                    Smoked cigarettes in ash
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleOpenAshtray}
-                    data-testid="open-ashtray-view-button"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-mono bg-card/65 hover:bg-card border border-brand-gold/30 hover:border-brand-gold/60 text-foreground/85 font-semibold transition-colors tabular-nums"
+                  {/* Minimal Hairline Divider */}
+                  <div
+                    className={`hidden md:flex flex-col items-center gap-3 transition-opacity duration-300 ${
+                      isPulling ? 'opacity-0' : 'opacity-100'
+                    }`}
+                    aria-hidden="true"
                   >
-                    <CircleDot className="w-3.5 h-3.5 text-brand-gold-deep dark:text-brand-gold" />
-                    <span>{totalSavedCount} smoked · open tray</span>
-                  </button>
+                    <span className="w-px h-24 bg-gradient-to-b from-transparent via-[#7a5022]/45 dark:via-brand-gold/45 to-transparent" />
+                    <span className="font-serif italic text-sm text-[#4a3016]/80 dark:text-[#d8cbb5]/80">or</span>
+                    <span className="w-px h-24 bg-gradient-to-b from-transparent via-[#7a5022]/45 dark:via-brand-gold/45 to-transparent" />
+                  </div>
+
+                  {/* RIGHT: Ashtray (Old Notes) */}
+                  <div
+                    className={`flex flex-col items-center gap-6 transition-all duration-500 ${
+                      isPulling ? 'opacity-25 scale-95 pointer-events-none' : 'opacity-100'
+                    }`}
+                  >
+                    <AshtrayVisual
+                      savedNotes={notes}
+                      totalSavedCount={totalSavedCount}
+                      isReceivingAsh={false}
+                      size="hero"
+                      hideCaption={true}
+                      onOpenNote={handleOpenAshtray}
+                      onBrowseAshtray={handleOpenAshtray}
+                    />
+
+                    <div className="text-center space-y-2 pt-1">
+                      <h2 className="font-serif font-bold text-2xl sm:text-3xl tracking-wide text-[#24160a] dark:text-[#f6efe0]">
+                        Old Thoughts
+                      </h2>
+                      <p className="font-serif italic text-base text-[#493018] dark:text-[#d8cbb5]">
+                        Smoked cigarettes in ash
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleOpenAshtray}
+                        data-testid="open-ashtray-view-button"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-mono bg-[#f7ebd2]/80 dark:bg-[#1e130c]/75 hover:brightness-105 border border-[#7c5324]/40 dark:border-brand-gold/35 text-[#3b2511] dark:text-[#f0e6d2] font-semibold transition-all shadow-sm tabular-nums"
+                      >
+                        <CircleDot className="w-3.5 h-3.5 text-[#7a4e14] dark:text-brand-gold" />
+                        <span>{totalSavedCount} smoked · open tray</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

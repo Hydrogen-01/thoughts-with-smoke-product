@@ -10,6 +10,7 @@ export interface AudioMixerPopoverProps {
 
 /**
  * Sleek Gold-Flake Audio Mixer Popover giving independent volume & mute control for:
+ * - Master Mute All / Unmute All (BGM + SFX + Midnight Rain together in one click!)
  * - Detective Noir BGM (with auto-duck indicator)
  * - Sound Effects (lighter, fire, pack slide, pencil, tap-ash)
  * - Optional Midnight Rain ambience layer
@@ -55,7 +56,24 @@ export function AudioMixerPopover({ className = '' }: AudioMixerPopoverProps) {
     };
   }, [open]);
 
+  const anyEnabled = bgmOn || sfxOn || rainOn;
   const anyActive = (bgmOn && bgmPlaying) || rainOn;
+
+  const handleToggleAll = () => {
+    if (anyEnabled) {
+      // One click silences every channel (BGM, Rain & all SFX)
+      detectiveBgm.setEnabled(false);
+      detectiveBgm.setRainEnabled(false);
+      smokeSound.setEnabled(false);
+      setSfxOn(false);
+    } else {
+      // One click restores BGM, SFX & Rain cleanly
+      detectiveBgm.setEnabled(true);
+      detectiveBgm.setRainEnabled(true);
+      smokeSound.setEnabled(true);
+      setSfxOn(true);
+    }
+  };
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
@@ -67,10 +85,14 @@ export function AudioMixerPopover({ className = '' }: AudioMixerPopoverProps) {
         data-testid="audio-mixer-trigger"
         aria-expanded={open}
         aria-label="Open audio mixer"
-        title="Audio mixer (Detective BGM, SFX & Midnight Rain)"
+        title="Audio mixer (Master mute, Detective BGM, SFX & Rain)"
         className="relative h-9 w-9 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
       >
-        <SlidersHorizontal className="h-[1.05rem] w-[1.05rem] text-brand-gold-deep dark:text-brand-gold" />
+        {anyEnabled ? (
+          <SlidersHorizontal className="h-[1.05rem] w-[1.05rem] text-brand-gold-deep dark:text-brand-gold" />
+        ) : (
+          <VolumeX className="h-[1.05rem] w-[1.05rem] opacity-70" />
+        )}
         {anyActive && (
           <span
             className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand-crimson animate-pulse"
@@ -86,7 +108,7 @@ export function AudioMixerPopover({ className = '' }: AudioMixerPopoverProps) {
           data-testid="audio-mixer-popover"
           className="absolute right-0 top-11 z-50 w-72 rounded-2xl border border-brand-gold/35 bg-popover/95 backdrop-blur-xl p-4 shadow-2xl space-y-4 animate-scale-in origin-top-right"
         >
-          <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
+          <div className="flex items-center justify-between border-b border-border/60 pb-2.5 gap-2">
             <div>
               <p className="font-serif font-bold text-base text-foreground leading-none">
                 Atmosphere Mixer
@@ -95,9 +117,29 @@ export function AudioMixerPopover({ className = '' }: AudioMixerPopoverProps) {
                 BGM ducks smoothly during SFX
               </p>
             </div>
-            <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-gold-deep dark:text-brand-gold font-semibold">
-              {bgmPlaying ? 'Live' : 'Ready'}
-            </span>
+            <button
+              type="button"
+              onClick={handleToggleAll}
+              data-testid="master-mute-all-button"
+              aria-label={anyEnabled ? 'Mute all sounds' : 'Unmute all sounds'}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border transition-colors shrink-0 ${
+                anyEnabled
+                  ? 'border-brand-gold/35 bg-card text-foreground hover:border-destructive/50 hover:text-destructive'
+                  : 'border-brand-gold/45 bg-brand-gold/15 text-brand-gold-deep dark:text-brand-gold-light'
+              }`}
+            >
+              {anyEnabled ? (
+                <>
+                  <VolumeX className="w-3 h-3" />
+                  <span>Mute all</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-3 h-3" />
+                  <span>Unmute all</span>
+                </>
+              )}
+            </button>
           </div>
 
           {/* Detective BGM Row */}

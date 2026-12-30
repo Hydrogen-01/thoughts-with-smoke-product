@@ -540,6 +540,112 @@
   .animate-tip-smoke {
     animation: tip-smoke-curl 2.8s ease-in-out infinite;
   }
+
+  /* ---- Old Detective Desk Surface (wood grain + leather blotter + lamp glow) ---- */
+  .detective-desk-surface-light {
+    background-color: #c8a271;
+    background-image:
+      radial-gradient(ellipse 64% 58% at 24% 26%, rgba(255, 226, 168, 0.42), transparent 68%),
+      radial-gradient(ellipse 52% 48% at 78% 72%, rgba(92, 54, 24, 0.28), transparent 72%),
+      repeating-linear-gradient(
+        180deg,
+        rgba(88, 52, 20, 0.08) 0px,
+        rgba(88, 52, 20, 0.08) 1px,
+        transparent 1px,
+        transparent 7px
+      ),
+      repeating-linear-gradient(
+        179deg,
+        rgba(255, 232, 192, 0.08) 0px,
+        rgba(255, 232, 192, 0.08) 2px,
+        transparent 2px,
+        transparent 19px
+      ),
+      linear-gradient(175deg, #d6b282 0%, #bf9663 48%, #a67c4a 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 238, 204, 0.55),
+      inset 0 -18px 42px rgba(68, 38, 12, 0.34),
+      0 32px 68px -22px rgba(42, 22, 6, 0.52);
+  }
+
+  .detective-desk-surface-dark {
+    background-color: #2c190d;
+    background-image:
+      radial-gradient(ellipse 60% 56% at 26% 24%, rgba(232, 162, 54, 0.24), transparent 68%),
+      radial-gradient(ellipse 48% 46% at 80% 74%, rgba(166, 36, 34, 0.14), transparent 72%),
+      repeating-linear-gradient(
+        180deg,
+        rgba(255, 212, 152, 0.04) 0px,
+        rgba(255, 212, 152, 0.04) 1px,
+        transparent 1px,
+        transparent 8px
+      ),
+      repeating-linear-gradient(
+        179deg,
+        rgba(12, 6, 2, 0.24) 0px,
+        rgba(12, 6, 2, 0.24) 2px,
+        transparent 2px,
+        transparent 21px
+      ),
+      linear-gradient(175deg, #3c2212 0%, #28160b 52%, #190d06 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(235, 192, 122, 0.24),
+      inset 0 -20px 46px rgba(0, 0, 0, 0.72),
+      0 36px 76px -22px rgba(0, 0, 0, 0.88);
+  }
+
+  .detective-desk-blotter {
+    background-image:
+      radial-gradient(ellipse 70% 60% at 50% 45%, rgba(62, 74, 58, 0.16), transparent 75%),
+      linear-gradient(160deg, rgba(28, 42, 32, 0.28) 0%, rgba(18, 28, 21, 0.36) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(235, 200, 140, 0.24),
+      inset 0 0 28px rgba(0, 0, 0, 0.42);
+  }
+
+  /* ---- Vintage Book / Manuscript Page (inspired by uploaded PREFACE page) ---- */
+  .manuscript-parchment {
+    background-color: #eedfc2;
+    background-image:
+      /* Soft aged diagonal fold crease */
+      linear-gradient(142deg, transparent 48.2%, rgba(92, 62, 28, 0.09) 49.4%, rgba(255, 248, 232, 0.24) 50.2%, transparent 51.4%),
+      /* Organic sepia foxing spots */
+      radial-gradient(circle at 14% 22%, rgba(128, 86, 42, 0.24) 0px, transparent 5px),
+      radial-gradient(circle at 86% 18%, rgba(112, 72, 34, 0.22) 0px, transparent 6px),
+      radial-gradient(circle at 78% 72%, rgba(120, 78, 36, 0.2) 0px, transparent 7px),
+      radial-gradient(circle at 22% 84%, rgba(110, 70, 32, 0.24) 0px, transparent 8px),
+      radial-gradient(circle at 66% 36%, rgba(128, 86, 42, 0.12) 0px, transparent 4px),
+      radial-gradient(circle at 38% 62%, rgba(120, 76, 36, 0.14) 0px, transparent 5px),
+      /* Warm sunlit center fading into aged brown borders */
+      radial-gradient(ellipse 72% 70% at 48% 46%, #f8f0df 0%, #efe1c4 56%, #d8bd93 88%, #b99564 100%);
+    box-shadow:
+      inset 0 0 42px rgba(108, 68, 28, 0.42),
+      inset 0 0 12px rgba(72, 42, 14, 0.34),
+      0 26px 56px -18px rgba(0, 0, 0, 0.72),
+      0 6px 16px -6px rgba(0, 0, 0, 0.45);
+  }
+
+  .font-manuscript {
+    font-family: "EB Garamond", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  }
+
+  /* Soft subtle breathing sway for first-person hand holding cigarette */
+  @keyframes hand-idle-sway {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50% { transform: translate3d(-2px, -4px, 0) rotate(-0.8deg); }
+  }
+  .animate-hand-sway {
+    animation: hand-idle-sway 5.2s ease-in-out infinite;
+  }
+
+  @keyframes hand-inhale-lift {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    45% { transform: translate3d(-10px, -16px, 0) rotate(-2.4deg) scale(1.02); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  }
+  .animate-hand-inhale {
+    animation: hand-inhale-lift 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
