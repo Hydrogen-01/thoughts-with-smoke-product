@@ -7,6 +7,8 @@ import {
   Download,
   FileText,
   Image as ImageIcon,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -75,6 +77,7 @@ export function ActiveRitualBanner({
   const [idleBurn, setIdleBurn] = useState(0);
   const [isInhaling, setIsInhaling] = useState(false);
   const [exhaleKey, setExhaleKey] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const noteIdRef = useRef<string | null>(null);
   const debounceRef = useRef<number | null>(null);
@@ -107,6 +110,7 @@ export function ActiveRitualBanner({
     setIdleBurn(0);
     setIsInhaling(false);
     setExhaleKey(0);
+    setIsFullscreen(false);
     savedRef.current = { title: note.title, content: note.content };
     pendingRef.current = null;
     setAutosaveStatus('idle');
@@ -121,6 +125,27 @@ export function ActiveRitualBanner({
     }, 2400);
     return () => window.clearInterval(id);
   }, [note?.id, phase]);
+
+  // Escape exits pure fullscreen page mode + locks background scroll cleanly
+  useEffect(() => {
+    if (!isFullscreen) return;
+    if (phase !== 'lit') {
+      setIsFullscreen(false);
+      return;
+    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFullscreen, phase]);
 
   // Responsive burn % driven by words & characters typed + subtle idle smolder
   // Starts at 0% full-length cigarette and smoothly shrinks word-by-word in lockstep with hand & bar!
@@ -246,6 +271,100 @@ export function ActiveRitualBanner({
     );
   }
 
+  // Pure fullscreen mode: ONLY the torn antique manuscript page + page number
+  const pageCount = Math.max(1, Math.ceil(content.length / 1100));
+  if (isFullscreen) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Fullscreen manuscript page"
+        data-testid="fullscreen-manuscript-overlay"
+        className="fixed inset-0 z-[100] overflow-y-auto flex items-center justify-center p-4 sm:p-8 detective-desk-surface-light dark:detective-desk-surface-dark"
+      >
+        {/* Whisper-quiet floating exit button in top-right corner */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => setIsFullscreen(false)}
+          data-testid="exit-page-fullscreen-button"
+          title="Exit fullscreen (Esc)"
+          aria-label="Exit fullscreen"
+          className="fixed top-4 right-4 z-[110] h-9 w-9 rounded-full bg-background/60 backdrop-blur-md border border-brand-gold/30 text-foreground hover:bg-background/85"
+        >
+          <Minimize2 className="w-4 h-4" />
+        </Button>
+
+        {/* Only the torn antique manuscript page and its page number */}
+        <div className="relative w-full max-w-[780px] my-auto manuscript-shadow-wrap">
+          <article className="relative w-full min-h-[82vh] flex flex-col justify-between manuscript-parchment px-8 sm:px-16 pt-12 sm:pt-16 pb-10 sm:pb-12 text-[#2b1e12]">
+            <div className="flex-1 flex flex-col">
+              {/* Subtle top vintage hairline ornament */}
+              <div className="pointer-events-none flex items-center justify-center gap-3 mb-4 opacity-55" aria-hidden="true">
+                <span className="h-px w-12 bg-[#4e3419]" />
+                <span className="w-1 h-1 rounded-full bg-[#4e3419]" />
+                <span className="h-px w-12 bg-[#4e3419]" />
+              </div>
+
+              <input
+                type="text"
+                value={title}
+                readOnly={isAshing}
+                onKeyDown={(e) => {
+                  if (e.key === 'Backspace' || e.key === 'Delete') {
+                    smokeSound.playPencilScratch('erase');
+                  } else if (e.key.length === 1 || e.key === 'Enter') {
+                    smokeSound.playPencilScratch('stroke');
+                  }
+                }}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  scheduleSave(e.target.value, content);
+                  triggerSmokeDrag();
+                }}
+                placeholder="T I T L E"
+                aria-label="Fullscreen note title"
+                data-testid="fullscreen-note-title-input"
+                className="w-full text-center bg-transparent font-manuscript font-semibold text-2xl sm:text-4xl uppercase tracking-[0.26em] text-[#281a0e] placeholder:text-[#6f5232]/50 caret-[#8b211d] focus:outline-hidden mb-8"
+              />
+
+              <textarea
+                value={content}
+                readOnly={isAshing}
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === 'Backspace' || e.key === 'Delete') {
+                    smokeSound.playPencilScratch('erase');
+                  } else if (e.key.length === 1 || e.key === 'Enter') {
+                    smokeSound.playPencilScratch('stroke');
+                  }
+                }}
+                onChange={(e) => {
+                  setContent(e.target.value);
+                  scheduleSave(title, e.target.value);
+                  triggerSmokeDrag();
+                }}
+                placeholder="Don't Let your Cigarette Burn into Ashes... Build your Thoughts from those ashes"
+                aria-label="Fullscreen note content"
+                data-testid="fullscreen-note-content-input"
+                className="w-full flex-1 min-h-[54vh] bg-transparent font-manuscript text-[19px] sm:text-[21px] leading-[1.82] tracking-[0.01em] text-[#2a1d11] placeholder:italic placeholder:text-[#5c4024]/65 caret-[#8b211d] resize-none focus:outline-hidden"
+              />
+            </div>
+
+            {/* Centered vintage page number only */}
+            <footer
+              data-testid="fullscreen-page-number"
+              className="pt-6 text-center font-manuscript text-sm sm:text-base tracking-[0.24em] text-[#4e3419]/85 select-none"
+            >
+              {pageCount > 1 ? `— ${pageCount} / ${pageCount} —` : '— 1 —'}
+            </footer>
+          </article>
+        </div>
+      </div>
+    );
+  }
+
   // Active First-Person Writer Perspective: Antique Manuscript Page + Hand Holding Lit Cigarette!
   return (
     <section
@@ -342,6 +461,20 @@ export function ActiveRitualBanner({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            disabled={isAshing}
+            onClick={() => setIsFullscreen(true)}
+            data-testid="toggle-page-fullscreen-button"
+            title="Fullscreen page"
+            aria-label="Fullscreen page"
+            className="h-8 w-8 rounded-xl bg-[#f4e8ce]/85 dark:bg-[#1a1009]/80 border-[#7c5328]/40 dark:border-brand-gold/30 text-[#2b1e12] dark:text-brand-gold-light"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+          </Button>
 
           <Button
             type="button"

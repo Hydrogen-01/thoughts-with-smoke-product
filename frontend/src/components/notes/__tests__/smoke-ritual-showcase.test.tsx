@@ -119,6 +119,13 @@ describe('Pure Full-Screen Cigarette & Ashtray Gateway', () => {
     expect(burnBarAfter).toBeGreaterThan(burnBarBefore + 30);
     expect(handPaperAfter).toBeLessThan(handPaperBefore - 60);
 
+    // Toggle pure fullscreen manuscript page mode (only page + page number)
+    fireEvent.click(screen.getByTestId('toggle-page-fullscreen-button'));
+    expect(screen.getByTestId('fullscreen-manuscript-overlay')).toBeInTheDocument();
+    expect(screen.getByTestId('fullscreen-page-number')).toHaveTextContent('— 1 —');
+    fireEvent.click(screen.getByTestId('exit-page-fullscreen-button'));
+    expect(screen.queryByTestId('fullscreen-manuscript-overlay')).not.toBeInTheDocument();
+
     // Phase 4: Finish & Ash permanently decrements remaining fresh cigarettes & shows post-ash toast
     fireEvent.click(screen.getByTestId('finish-and-ash-button'));
 
