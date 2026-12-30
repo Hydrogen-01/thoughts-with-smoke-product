@@ -433,6 +433,87 @@
   .animate-lid-open {
     animation: lid-open 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
+
+  /* ---- Realistic Smoking Physics: Inhale Flare, Exhale Plumes & Falling Ash ---- */
+  @keyframes ember-inhale-flare {
+    0% {
+      transform: scale(1);
+      box-shadow: 0 0 10px 3px rgba(255, 92, 26, 0.78), 0 0 24px 8px rgba(224, 155, 56, 0.38);
+    }
+    45% {
+      transform: scale(1.22);
+      box-shadow: 0 0 22px 8px rgba(255, 118, 22, 0.98), 0 0 46px 18px rgba(255, 186, 72, 0.72), 0 0 64px 26px rgba(255, 62, 18, 0.4);
+    }
+    100% {
+      transform: scale(1.04);
+      box-shadow: 0 0 14px 4px rgba(255, 98, 28, 0.85), 0 0 28px 10px rgba(224, 155, 56, 0.45);
+    }
+  }
+  .animate-ember-inhale {
+    animation: ember-inhale-flare 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes exhale-plume-drift {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.42);
+    }
+    18% {
+      opacity: 0.62;
+      transform: translate3d(18px, -12px, 0) scale(0.88);
+    }
+    55% {
+      opacity: 0.36;
+      transform: translate3d(54px, -58px, 0) scale(1.6);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(96px, -112px, 0) scale(2.45);
+    }
+  }
+  .animate-exhale-plume {
+    animation: exhale-plume-drift 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+
+  @keyframes exhale-plume-drift-wide {
+    0% {
+      opacity: 0;
+      transform: translate3d(-10px, 8px, 0) scale(0.5);
+    }
+    24% {
+      opacity: 0.48;
+      transform: translate3d(-24px, -24px, 0) scale(1.05);
+    }
+    65% {
+      opacity: 0.24;
+      transform: translate3d(-44px, -68px, 0) scale(1.9);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(-68px, -116px, 0) scale(2.65);
+    }
+  }
+  .animate-exhale-plume-wide {
+    animation: exhale-plume-drift-wide 3.1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+
+  @keyframes ash-flake-drop {
+    0% { opacity: 0.95; transform: translate3d(0, 0, 0) rotate(0deg); }
+    65% { opacity: 0.85; transform: translate3d(4px, 14px, 0) rotate(42deg); }
+    100% { opacity: 0; transform: translate3d(7px, 22px, 0) rotate(68deg); }
+  }
+  .animate-ash-flake-drop {
+    animation: ash-flake-drop 900ms ease-in forwards;
+  }
+
+  @keyframes tip-smoke-curl {
+    0% { transform: translate3d(0, 0, 0) scaleX(1); opacity: 0.65; }
+    50% { transform: translate3d(3px, -5px, 0) scaleX(1.12); opacity: 0.9; }
+    100% { transform: translate3d(-2px, -10px, 0) scaleX(0.95); opacity: 0.4; }
+  }
+  .animate-tip-smoke {
+    animation: tip-smoke-curl 2.8s ease-in-out infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

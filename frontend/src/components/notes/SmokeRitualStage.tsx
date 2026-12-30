@@ -61,9 +61,15 @@ export function ActiveRitualBanner({
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [autosaveStatus, setAutosaveStatus] = useState<AutosaveStatus>('idle');
   const [autosaveError, setAutosaveError] = useState<string | null>(null);
+  const [idleBurn, setIdleBurn] = useState(0);
+  const [isInhaling, setIsInhaling] = useState(false);
+  const [exhaleKey, setExhaleKey] = useState(0);
 
   const noteIdRef = useRef<string | null>(null);
   const debounceRef = useRef<number | null>(null);
+  const inhaleTimerRef = useRef<number | null>(null);
+  const lastPuffMsRef = useRef(0);
+  const lastDrawSoundMsRef = useRef(0);
   const pendingRef = useRef<{ title: string; content: string } | null>(null);
   const savedRef = useRef<{ title: string; content: string }>({ title: '', content: '' });
   const inFlightRef = useRef(false);
@@ -74,6 +80,7 @@ export function ActiveRitualBanner({
     return () => {
       mountedRef.current = false;
       if (debounceRef.current !== null) window.clearTimeout(debounceRef.current);
+      if (inhaleTimerRef.current !== null) window.clearTimeout(inhaleTimerRef.current);
     };
   }, []);
 
@@ -86,15 +93,55 @@ export function ActiveRitualBanner({
     setTitle(note.title === 'Untitled Thought' ? '' : note.title);
     setContent(note.content);
     setCategoryId(note.category_id);
+    setIdleBurn(0);
+    setIsInhaling(false);
+    setExhaleKey(0);
     savedRef.current = { title: note.title, content: note.content };
     pendingRef.current = null;
     setAutosaveStatus('idle');
     setAutosaveError(null);
   }, [note?.id]);
 
-  // Compute realistic burn % from words written (starts gently at 12% once lit, reaches 95% around 160 words)
+  // Subtle slow smoldering burn while lit (even when pausing to think)
+  useEffect(() => {
+    if (!note || phase !== 'lit') return;
+    const id = window.setInterval(() => {
+      setIdleBurn((prev) => (prev >= 32 ? prev : Number((prev + 0.5).toFixed(1))));
+    }, 2400);
+    return () => window.clearInterval(id);
+  }, [note?.id, phase]);
+
+  // Responsive burn % driven by characters typed + subtle idle smolder
+  // Even 1 short sentence visibly shrinks the paper shorter!
   const wordCount = content.trim().length > 0 ? content.trim().split(/\s+/).length : 0;
-  const burnPercent = note ? (isAshing ? 100 : Math.min(96, 12 + Math.round((wordCount / 160) * 84))) : 0;
+  const charCount = (title.trim() + ' ' + content.trim()).trim().length;
+  const typingBurn = Math.min(88, Math.round((1 - Math.exp(-charCount / 110)) * 90));
+  const burnPercent = note
+    ? isAshing
+      ? 100
+      : Math.min(94, Math.max(6, Math.round(typingBurn + idleBurn)))
+    : 0;
+
+  const triggerSmokeDrag = useCallback(() => {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    // Natural breath cadence (~1.35s between inhale->exhale plumes)
+    if (now - lastPuffMsRef.current < 1350) return;
+    lastPuffMsRef.current = now;
+
+    setIsInhaling(true);
+    if (now - lastDrawSoundMsRef.current > 3600) {
+      lastDrawSoundMsRef.current = now;
+      smokeSound.playEmberDraw();
+    }
+
+    if (inhaleTimerRef.current !== null) window.clearTimeout(inhaleTimerRef.current);
+    inhaleTimerRef.current = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      setIsInhaling(false);
+      // Release soft billowing exhale smoke cloud & falling ash flake right after inhaling
+      setExhaleKey((k) => k + 1);
+    }, 420);
+  }, []);
 
   useEffect(() => {
     onBurnChange?.(burnPercent);
@@ -179,11 +226,11 @@ export function ActiveRitualBanner({
   return (
     <section
       data-testid="lit-note-composer"
-      className={`relative overflow-hidden rounded-3xl border border-brand-gold/40 bg-card/90 ribbed-paper backdrop-blur-xl shadow-[0_24px_56px_-22px_rgba(0,0,0,0.7)] transition-all ${
+      className={`relative overflow-visible rounded-3xl border border-brand-gold/40 bg-card/90 ribbed-paper backdrop-blur-xl shadow-[0_24px_56px_-22px_rgba(0,0,0,0.7)] transition-all ${
         isAshing ? 'animate-stub-to-ash opacity-90' : ''
       }`}
     >
-      <div className="h-2 w-full cork-tip-band" aria-hidden="true" />
+      <div className="h-2 w-full cork-tip-band rounded-t-3xl" aria-hidden="true" />
       <div className="h-[2px] w-full crimson-ribbon" aria-hidden="true" />
 
       <div className="p-5 sm:p-6 space-y-4">
@@ -195,12 +242,16 @@ export function ActiveRitualBanner({
               )}
               <span
                 className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
-                  isAshing ? 'bg-[#7a736c]' : 'bg-orange-500'
+                  isAshing ? 'bg-[#7a736c]' : isInhaling ? 'bg-[#ffb703]' : 'bg-orange-500'
                 }`}
               />
             </span>
             <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-brand-gold-deep dark:text-brand-gold font-semibold">
-              {isAshing ? 'Stubbing out into ashtray...' : `Lit & Burning · ${wordCount} words`}
+              {isAshing
+                ? 'Stubbing out into ashtray...'
+                : isInhaling
+                  ? 'Inhaling · ember glowing...'
+                  : `Smoking · ${wordCount} words · ${burnPercent}% burned`}
             </span>
           </div>
 
@@ -240,8 +291,14 @@ export function ActiveRitualBanner({
           </div>
         </div>
 
-        {/* Live Shrinking Cigarette Burn Visualization */}
-        <CigaretteBurnBar burnPercent={burnPercent} isLit={!isAshing} isAshing={isAshing} />
+        {/* Live Shrinking Cigarette Burn Visualization (inhale flare + exhale smoke + falling ash) */}
+        <CigaretteBurnBar
+          burnPercent={burnPercent}
+          isLit={!isAshing}
+          isInhaling={isInhaling}
+          isAshing={isAshing}
+          exhaleKey={exhaleKey}
+        />
 
         <input
           type="text"
@@ -257,6 +314,7 @@ export function ActiveRitualBanner({
           onChange={(e) => {
             setTitle(e.target.value);
             scheduleSave(e.target.value, content);
+            triggerSmokeDrag();
           }}
           placeholder="Give this thought a title..."
           aria-label="Lit note title"
@@ -278,6 +336,7 @@ export function ActiveRitualBanner({
           onChange={(e) => {
             setContent(e.target.value);
             scheduleSave(title, e.target.value);
+            triggerSmokeDrag();
           }}
           rows={4}
           placeholder="Write while it burns — the cigarette grows shorter with every thought..."

@@ -10,10 +10,10 @@ export interface AshtrayRailProps {
 
 /**
  * Right vertical rail inspired by the reference dashboard's sleek avatar rail:
- * displays circular smoked-butt medallions for saved notes in the ashtray.
+ * displays circular smoked-bud medallions for saved notes in the ashtray.
  */
 export function AshtrayRail({ notes, freshLeft, onSelectNote, onPullNew }: AshtrayRailProps) {
-  const recentButts = notes.slice(0, 6);
+  const recentBuds = notes.slice(0, 6);
 
   return (
     <aside
@@ -33,17 +33,17 @@ export function AshtrayRail({ notes, freshLeft, onSelectNote, onPullNew }: Ashtr
 
       <div className="w-7 h-[1px] bg-brand-gold/20" aria-hidden="true" />
 
-      {/* Ashtray Saved Butt Medallions */}
+      {/* Ashtray Saved Bud Medallions */}
       <div className="flex flex-col items-center gap-3">
         <span className="text-[9px] font-mono uppercase tracking-[0.16em] text-muted-foreground">
           Ash
         </span>
-        {recentButts.length === 0 ? (
+        {recentBuds.length === 0 ? (
           <div className="w-10 h-10 rounded-full border border-dashed border-brand-gold/30 flex items-center justify-center text-muted-foreground/60">
             <CircleDot className="w-4 h-4" />
           </div>
         ) : (
-          recentButts.map((note) => {
+          recentBuds.map((note) => {
             const label = note.title || 'Untitled Note';
             const initials = label.slice(0, 2).toUpperCase();
             return (

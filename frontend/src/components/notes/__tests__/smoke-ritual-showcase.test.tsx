@@ -103,6 +103,17 @@ describe('Pure Full-Screen Cigarette & Ashtray Gateway', () => {
     expect(await screen.findByTestId('dashboard-workspace')).toBeInTheDocument();
     expect(await screen.findByTestId('lit-note-composer')).toBeInTheDocument();
 
+    // Verify writing visibly shrinks the cigarette paper & increases burn percent
+    const burnBarBefore = Number(screen.getAllByTestId('cigarette-burn-bar')[0].getAttribute('data-burn-percent'));
+    fireEvent.change(screen.getByTestId('lit-note-content-input'), {
+      target: {
+        value:
+          'Rain taps softly against the detective office window while smoke curls upward from the glowing tip.',
+      },
+    });
+    const burnBarAfter = Number(screen.getAllByTestId('cigarette-burn-bar')[0].getAttribute('data-burn-percent'));
+    expect(burnBarAfter).toBeGreaterThan(burnBarBefore + 30);
+
     // Phase 4: Finish & Ash permanently decrements remaining fresh cigarettes
     fireEvent.click(screen.getByTestId('finish-and-ash-button'));
 

@@ -309,6 +309,47 @@ class SmokeSoundEngine {
     sizzleSrc.start(now + 0.02);
     sizzleSrc.stop(now + 0.62);
   }
+
+  /** Soft ember draw crackle + airy whisper exhale when taking a drag while writing */
+  playEmberDraw(): void {
+    if (!this.enabled) return;
+    detectiveBgm.duck(750, 0.42);
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+
+    const now = ctx.currentTime;
+
+    // Gentle glowing ember inhale sizzle (short airy bandpass)
+    const drawSrc = ctx.createBufferSource();
+    drawSrc.buffer = this.noiseBuffer;
+    const drawFilter = ctx.createBiquadFilter();
+    drawFilter.type = 'bandpass';
+    drawFilter.frequency.setValueAtTime(1100, now);
+    drawFilter.frequency.exponentialRampToValueAtTime(2800, now + 0.28);
+    drawFilter.Q.setValueAtTime(2.0, now);
+    const drawGain = ctx.createGain();
+    drawGain.gain.setValueAtTime(0.0005, now);
+    drawGain.gain.linearRampToValueAtTime(0.055, now + 0.08);
+    drawGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
+    drawSrc.connect(drawFilter).connect(drawGain).connect(ctx.destination);
+    drawSrc.start(now);
+    drawSrc.stop(now + 0.36);
+
+    // Subtle soft smoke exhale whoosh
+    const exhaleSrc = ctx.createBufferSource();
+    exhaleSrc.buffer = this.noiseBuffer;
+    const exFilter = ctx.createBiquadFilter();
+    exFilter.type = 'lowpass';
+    exFilter.frequency.setValueAtTime(920, now + 0.38);
+    exFilter.frequency.exponentialRampToValueAtTime(260, now + 1.15);
+    const exGain = ctx.createGain();
+    exGain.gain.setValueAtTime(0.0004, now + 0.38);
+    exGain.gain.linearRampToValueAtTime(0.04, now + 0.56);
+    exGain.gain.exponentialRampToValueAtTime(0.0004, now + 1.18);
+    exhaleSrc.connect(exFilter).connect(exGain).connect(ctx.destination);
+    exhaleSrc.start(now + 0.38);
+    exhaleSrc.stop(now + 1.2);
+  }
 }
 
 export const smokeSound = new SmokeSoundEngine();

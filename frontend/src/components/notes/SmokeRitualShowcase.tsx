@@ -394,7 +394,7 @@ export function BrassLighterIgnitionOverlay({ className = '' }: { className?: st
 }
 
 /**
- * Sculpted circular obsidian/stone ashtray holding real smoked cigarette butts (saved notes).
+ * Sculpted circular obsidian/stone ashtray holding real smoked cigarette buds (saved notes).
  */
 export function AshtrayVisual({
   savedNotes,
@@ -413,9 +413,9 @@ export function AshtrayVisual({
   size?: 'default' | 'hero';
   hideCaption?: boolean;
 }) {
-  const [hoveredButtId, setHoveredButtId] = useState<string | null>(null);
-  const butts = savedNotes.slice(0, 6);
-  const hoveredNote = hoveredButtId ? butts.find((n) => n.id === hoveredButtId) ?? null : null;
+  const [hoveredBudId, setHoveredBudId] = useState<string | null>(null);
+  const buds = savedNotes.slice(0, 6);
+  const hoveredNote = hoveredBudId ? buds.find((n) => n.id === hoveredBudId) ?? null : null;
 
   return (
     <div className="relative flex flex-col items-center select-none">
@@ -474,16 +474,16 @@ export function AshtrayVisual({
           </div>
 
           {/* Empty ashtray prompt */}
-          {butts.length === 0 ? (
+          {buds.length === 0 ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5">
               <CircleDot className="w-5 h-5 text-brand-gold-light/50 mb-1" />
               <span className="text-[10px] font-mono text-[#cfc5b7]/70 leading-tight">
-                No smoked butts yet
+                No smoked buds yet
               </span>
             </div>
           ) : (
-            /* Individual smoked cigarette butts mapped to real saved notes */
-            butts.map((note, idx) => {
+            /* Individual smoked cigarette buds mapped to real saved notes */
+            buds.map((note, idx) => {
               const pos = BUTT_POSITIONS[idx % BUTT_POSITIONS.length];
               const isNewest = idx === 0;
               return (
@@ -494,8 +494,8 @@ export function AshtrayVisual({
                     e.stopPropagation();
                     onOpenNote(note);
                   }}
-                  onMouseEnter={() => setHoveredButtId(note.id)}
-                  onMouseLeave={() => setHoveredButtId(null)}
+                  onMouseEnter={() => setHoveredBudId(note.id)}
+                  onMouseLeave={() => setHoveredBudId(null)}
                   title={note.title || 'Untitled Note'}
                   aria-label={`Open smoked note: ${note.title || 'Untitled Note'}`}
                   className="absolute h-[11px] rounded-l-full flex items-center transition-transform duration-200 hover:scale-125 hover:z-30 focus:outline-hidden"
@@ -513,7 +513,7 @@ export function AshtrayVisual({
                   </span>
                   {/* Short smoked paper section */}
                   <span className="h-full w-[26%] stick-paper-horizontal" />
-                  {/* Charred ash tip (subtle fading glow on newest butt) */}
+                  {/* Charred ash tip (subtle fading glow on newest bud) */}
                   <span
                     className={`h-full w-[16%] rounded-r-full ${
                       isNewest && isReceivingAsh
@@ -545,7 +545,7 @@ export function AshtrayVisual({
           )}
         </div>
 
-        {/* Floating hover preview pill for the hovered cigarette butt */}
+        {/* Floating hover preview pill for the hovered cigarette bud */}
         {hoveredNote && (
           <div
             className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap max-w-[200px] truncate px-3 py-1 rounded-full bg-popover/95 border border-brand-gold/40 text-popover-foreground text-[11px] font-medium shadow-lg z-40"
@@ -562,7 +562,7 @@ export function AshtrayVisual({
             Ashtray · <span className="tabular-nums">{totalSavedCount}</span> saved
           </p>
           <p className="text-[11px] font-mono text-muted-foreground">
-            {butts.length > 0 ? 'Click any smoked butt to revisit' : 'Finished notes rest in ash'}
+            {buds.length > 0 ? 'Click any smoked bud to revisit' : 'Finished notes rest in ash'}
           </p>
         </div>
       )}
@@ -574,7 +574,7 @@ export function AshtrayVisual({
  * Single-Screen Hero Ritual Showcase:
  * Displays BOTH the Gold Flake Reserve Cigarette Box (new notes) AND the Crystal Ashtray
  * (saved notes) side by side on the single screen right after logging in, with full
- * pull -> brass lighter ignite -> burn -> throw-butt-into-ashtray choreography!
+ * pull -> brass lighter ignite -> burn -> throw-bud-into-ashtray choreography!
  */
 export function SmokeRitualShowcase({
   phase,
