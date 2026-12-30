@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Gold Flake Reserve — Light Mode (warm ivory paper, honey cork, espresso ink, crimson seal) */
+    --background: 38 30% 92%;        /* #F1ECE1 */
+    --foreground: 22 28% 11%;        /* #241913 */
+
+    --card: 40 36% 97%;              /* #FAF7F0 */
+    --card-foreground: 22 28% 11%;
+
+    --popover: 40 36% 97%;
+    --popover-foreground: 22 28% 11%;
+
+    --primary: 35 72% 49%;           /* #D89124 Honey Cork Amber */
+    --primary-foreground: 40 40% 98%;
+    --primary-hover: 34 78% 42%;
+    --primary-dark: 32 76% 32%;
+    --primary-tint: 39 74% 89%;
+
+    --secondary: 35 24% 86%;
+    --secondary-foreground: 22 28% 13%;
+
+    --muted: 36 22% 86%;
+    --muted-foreground: 24 18% 29%; /* Crisp readable espresso-ash on parchment */
+
+    --accent: 39 74% 89%;
+    --accent-foreground: 32 76% 30%;
+
+    --destructive: 2 66% 39%;        /* #A62422 Heritage Crimson */
+    --destructive-foreground: 40 40% 98%;
+
+    --border: 34 26% 79%;
+    --input: 34 26% 79%;
+    --ring: 35 72% 49%;
+
+    --radius: 1.25rem;
+  }
+
+  .dark {
+    /* Gold Flake Reserve — Dark Bento Mode (inspired by reference: deep espresso-mahogany + honey cork gold + crimson seal) */
+    --background: 18 35% 7%;         /* #18100C Deep Espresso Obsidian */
+    --foreground: 38 38% 93%;        /* #F4EFE4 Crisp Cigarette Ivory */
+
+    --card: 20 30% 11%;              /* #241913 Rich Mahogany Surface */
+    --card-foreground: 38 38% 93%;
+
+    --popover: 20 30% 12%;
+    --popover-foreground: 38 38% 93%;
+
+    --primary: 36 74% 55%;           /* #E09B38 Glowing Honey Cork */
+    --primary-foreground: 20 38% 8%;
+    --primary-hover: 38 82% 63%;
+    --primary-dark: 32 70% 42%;
+    --primary-tint: 26 42% 16%;
+
+    --secondary: 22 25% 15%;         /* #30221C */
+    --secondary-foreground: 38 38% 93%;
+
+    --muted: 22 24% 15%;
+    --muted-foreground: 32 14% 62%;  /* #A89A8A Warm Ash Grey */
+
+    --accent: 26 42% 16%;
+    --accent-foreground: 38 80% 72%;
+
+    --destructive: 2 64% 45%;        /* #BC2B28 Crimson Ember */
+    --destructive-foreground: 40 40% 98%;
+
+    --border: 26 24% 18%;            /* #3A2B22 Hairline Bronze */
+    --input: 26 24% 19%;
+    --ring: 36 74% 55%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased min-h-screen selection:bg-brand-gold/30 selection:text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    position: relative;
+  }
+
+  /* Delicate tactile ash/paper grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .dark body::before {
+    opacity: 0.055;
+  }
+}
+
+@layer utilities {
+  .smoke-gradient-light {
+    background:
+      radial-gradient(ellipse 68% 58% at 18% 14%, rgba(224, 155, 56, 0.16), transparent 62%),
+      radial-gradient(ellipse 56% 52% at 86% 84%, rgba(166, 36, 34, 0.06), transparent 58%),
+      linear-gradient(155deg, #f5efe3 0%, #ece3d4 52%, #e4d9c7 100%);
+  }
+  .smoke-gradient-dark {
+    background:
+      radial-gradient(ellipse 62% 52% at 22% 16%, rgba(224, 155, 56, 0.12), transparent 60%),
+      radial-gradient(ellipse 52% 48% at 82% 78%, rgba(166, 36, 34, 0.14), transparent 58%),
+      linear-gradient(160deg, #140d0a 0%, #1c120d 50%, #120c09 100%);
+  }
+
+  .gold-foil-surface {
+    background-image:
+      linear-gradient(135deg, #ecd090 0%, #d49638 40%, #b57722 76%, #945d16 100%);
+  }
+
+  .gold-collar-surface {
+    background: linear-gradient(180deg, #9d7130 0%, #7d5620 50%, #583a14 100%);
+  }
+
+  .cork-filter-tip {
+    background-color: #dc9435;
+    background-image:
+      radial-gradient(circle at 22% 30%, rgba(255, 236, 188, 0.72) 1px, transparent 1.8px),
+      radial-gradient(circle at 68% 26%, rgba(255, 229, 175, 0.65) 0.9px, transparent 1.7px),
+      radial-gradient(circle at 46% 64%, rgba(255, 234, 182, 0.7) 1.1px, transparent 1.9px),
+      radial-gradient(circle at 80% 72%, rgba(255, 226, 165, 0.6) 0.9px, transparent 1.6px),
+      radial-gradient(circle at 14% 76%, rgba(255, 236, 188, 0.58) 0.85px, transparent 1.5px),
+      linear-gradient(180deg, #eab056 0%, #d88d2c 55%, #b56d1c 100%);
+  }
+
+  .cork-tip-band {
+    background-color: #d99132;
+    background-image:
+      radial-gradient(circle at 12% 48%, rgba(255, 240, 200, 0.68) 1px, transparent 1.8px),
+      radial-gradient(circle at 38% 30%, rgba(255, 242, 205, 0.64) 1px, transparent 1.7px),
+      radial-gradient(circle at 66% 70%, rgba(255, 232, 180, 0.58) 0.9px, transparent 1.7px),
+      radial-gradient(circle at 86% 38%, rgba(255, 240, 200, 0.64) 1px, transparent 1.8px),
+      linear-gradient(180deg, #e7a94e 0%, #d4892a 55%, #b8701d 100%);
+  }
+
+  .ribbed-paper {
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(120, 102, 74, 0.04) 0px,
+        rgba(120, 102, 74, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+  }
+  .dark .ribbed-paper {
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(232, 202, 146, 0.035) 0px,
+        rgba(232, 202, 146, 0.035) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+  }
+
+  .stick-paper-horizontal {
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        rgba(120, 110, 96, 0.09) 0px,
+        rgba(120, 110, 96, 0.09) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      linear-gradient(180deg, #d7d0c4 0%, #f8f5ef 28%, #ffffff 52%, #ebe5d9 82%, #bdb4a6 100%);
+  }
+
+  .crimson-ribbon {
+    background: linear-gradient(180deg, #bf2f2a 0%, #9b1f1c 58%, #771413 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 205, 195, 0.22);
+  }
+
+  /* Soft depth card hover (refined, zero cartoonish bounce) */
+  .bento-card {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 220ms ease,
+                box-shadow 220ms ease;
+  }
+  .bento-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.55);
+  }
+
+  .note-card-hover {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 220ms ease,
+                border-color 220ms ease;
+  }
+  .note-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Ember pulsing glow */
+  @keyframes ember-pulse {
+    0%, 100% { box-shadow: 0 0 8px 2px rgba(255, 92, 26, 0.7), 0 0 22px 6px rgba(224, 155, 56, 0.35); }
+    50% { box-shadow: 0 0 14px 4px rgba(255, 118, 38, 0.92), 0 0 30px 10px rgba(224, 155, 56, 0.5); }
+  }
+  .ember-glow {
+    animation: ember-pulse 2.2s ease-in-out infinite;
+  }
+
+  /* Ash-drop finale animation */
+  @keyframes stub-to-ash {
+    0% { opacity: 1; transform: translateY(-28px) rotate(-14deg) scale(1.06); }
+    55% { opacity: 1; transform: translateY(4px) rotate(6deg) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  }
+  .animate-stub-to-ash {
+    animation: stub-to-ash 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-card:hover,
+  .note-card-hover:hover {
+    transform: none !important;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
