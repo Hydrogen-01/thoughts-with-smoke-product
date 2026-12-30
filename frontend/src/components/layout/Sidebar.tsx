@@ -69,15 +69,27 @@ export function Sidebar({
       className={`hidden tablet:flex flex-col shrink-0 h-screen sticky top-0 border-r border-brand-gold/20 bg-card/40 dark:bg-card/35 backdrop-blur-xl transition-all duration-300 z-30 select-none laptop:w-[240px] tablet:w-[72px] ${className}`}
       data-testid="app-sidebar"
     >
-      {/* Brand Header */}
+      {/* Brand Header (clicking returns to the detective table / cigarette & ashtray gateway) */}
       <div className="h-[72px] px-4 laptop:px-5 flex items-center justify-between border-b border-border/60">
-        {/* Full logo on laptop/desktop, icon-only on tablet */}
-        <div className="hidden laptop:block">
+        <button
+          type="button"
+          onClick={onOpenGateway}
+          data-testid="sidebar-brand-home-button"
+          title="Back to cigarette & ashtray table"
+          aria-label="Back to cigarette and ashtray table"
+          className="hidden laptop:flex items-center focus:outline-hidden hover:opacity-85 transition-opacity cursor-pointer"
+        >
           <BrandLogo size={34} showText={true} showTagline={false} />
-        </div>
-        <div className="laptop:hidden tablet:flex w-full justify-center">
+        </button>
+        <button
+          type="button"
+          onClick={onOpenGateway}
+          title="Back to cigarette & ashtray table"
+          aria-label="Back to cigarette and ashtray table"
+          className="laptop:hidden tablet:flex w-full justify-center focus:outline-hidden hover:opacity-85 transition-opacity cursor-pointer"
+        >
           <BrandLogo size={34} showText={false} />
-        </div>
+        </button>
       </div>
 
       {/* New Note Action */}

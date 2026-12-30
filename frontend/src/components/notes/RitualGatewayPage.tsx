@@ -187,9 +187,11 @@ export function RitualGatewayPage({
       <header className="relative z-20 flex items-center justify-between px-5 sm:px-8 pt-5 sm:pt-6">
         <button
           type="button"
-          onClick={gatewayView === 'ashtray' ? onBackToTable : undefined}
-          className="focus:outline-hidden"
-          aria-label="Thoughts with Smoke"
+          onClick={onBackToTable}
+          data-testid="gateway-brand-home-button"
+          title="Thoughts with Smoke — back to table"
+          aria-label="Thoughts with Smoke — back to cigarette and ashtray table"
+          className="focus:outline-hidden hover:opacity-85 transition-opacity cursor-pointer"
         >
           <BrandLogo size={32} showText={true} showTagline={false} />
         </button>

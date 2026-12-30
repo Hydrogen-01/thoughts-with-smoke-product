@@ -378,10 +378,12 @@ export function NotesWorkspace({ autosaveDebounceMs = 500 }: NotesWorkspaceProps
   };
 
   const handleOpenGateway = useCallback(() => {
+    setIsEditorOpen(false);
+    setActiveNote(null);
     setGatewayView('table');
     setEnteredDashboard(false);
-    if (view !== 'notes') navigate('notes');
-  }, [view, navigate]);
+    if (view !== 'notes' || routeNoteId) navigate('notes');
+  }, [view, routeNoteId, navigate]);
 
   const handleSelectFromAshtray = useCallback(
     (note: NoteWithRelations) => {

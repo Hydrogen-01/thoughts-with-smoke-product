@@ -83,6 +83,7 @@ export function AppShell({
         <TopBar
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
+          onOpenGateway={onOpenGateway}
           onMenuToggle={() => setIsMobileDrawerOpen(true)}
           menuTriggerRef={menuTriggerRef}
           viewMode={viewMode}

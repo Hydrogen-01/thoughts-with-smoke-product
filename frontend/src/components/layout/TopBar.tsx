@@ -15,6 +15,7 @@ import { UserProfileMenu } from '../auth/UserProfileMenu';
 export interface TopBarProps {
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
+  onOpenGateway?: () => void;
   onMenuToggle?: () => void;
   menuTriggerRef?: React.Ref<HTMLButtonElement>;
   viewMode?: 'grid' | 'list';
@@ -25,6 +26,7 @@ export interface TopBarProps {
 export function TopBar({
   searchQuery = '',
   onSearchChange,
+  onOpenGateway,
   onMenuToggle,
   menuTriggerRef,
   viewMode = 'grid',
@@ -100,7 +102,16 @@ export function TopBar({
         >
           <Menu className="w-5 h-5 text-foreground" />
         </Button>
-        <BrandLogo size={28} showText={false} />
+        <button
+          type="button"
+          onClick={onOpenGateway}
+          title="Back to cigarette & ashtray table"
+          aria-label="Back to cigarette and ashtray table"
+          data-testid="topbar-brand-home-button"
+          className="focus:outline-hidden hover:opacity-85 transition-opacity cursor-pointer"
+        >
+          <BrandLogo size={28} showText={false} />
+        </button>
       </div>
 
       {/* Centered Search Bar */}
